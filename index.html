@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://gggggume-boop.github.io/studio/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="theme-color" content="#0b1a3e">
+<meta name="theme-color" content="#1c2d55">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l4 9.6 10.4.8-8 6.7 2.5 10.1L16 23.700l-8.900 5.500 2.500-10.100-8-6.700 10.400-.8z' fill='%23ffd9cf' stroke='%23ff9c86' stroke-width='1.500' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
@@ -42,7 +42,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .btn:disabled{opacity:.5;cursor:default}
 .bare{min-width:44px;min-height:44px;padding:0 10px;border:0;background:none;color:var(--soft);font-size:26px;cursor:pointer}
 .bare:hover{color:#fff}
-.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 28px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 28px}
 
 .box{position:absolute;padding:0;border:0;background:none;cursor:pointer}
 #to{position:absolute;font-size:32px;color:var(--coral)}
@@ -86,6 +86,7 @@ background:var(--mark) 0 100%/18px 18px no-repeat,var(--mark) 100% 100%/18px 18p
 @keyframes rise{from{opacity:0;transform:translateY(-16px)}}
 @media(max-height:680px){#low{padding-bottom:12px}#look{margin:2px 0}}
 @media(max-height:560px){.lock{display:none}}
+@media(max-height:480px) and (min-aspect-ratio:3/2){main{min-height:320px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -113,7 +114,7 @@ background:var(--mark) 0 100%/18px 18px no-repeat,var(--mark) 100% 100%/18px 18p
       <p id="what"></p>
       <p id="sent"></p>
       <div id="turns" class="row" hidden><button id="prev" class="bare" type="button">이전 별</button><span id="count"></span><button id="after" class="bare" type="button">다음 별</button></div>
-      <div id="next" class="row off"><button id="copy" class="btn" type="button" hidden>선물 복사하기</button><button id="retry" class="btn" type="button" hidden>다시 보내기</button><button id="again" class="btn" type="button">하나 더 적기</button><button id="toss" class="bare" type="button" hidden>지우기</button><button id="down" class="bare" type="button">내려가기</button></div>
+      <div id="next" class="row off"><button id="copy" class="btn" type="button" hidden>선물 복사하기</button><button id="retry" class="btn" type="button" hidden>다시 보내기</button><div class="row"><button id="again" class="btn" type="button">하나 더 적기</button><button id="toss" class="bare" type="button" hidden>지우기</button><button id="down" class="bare" type="button">내려가기</button></div></div>
     </div>
   </section>
 </main>
@@ -139,6 +140,7 @@ for (const k in HUE) {
   y.fillStyle = fade(y.createRadialGradient(128, 128, 0, 128, 128, 128), [[0, col(.55)], [.2, col(.26)], [.5, col(.07)], [1, col(0)]]); y.fillRect(0, 0, 256, 256);
 }
 const ray = canvas(256, 256); { const q = ray.getContext('2d'); q.translate(128, 128); for (let i = 0; i < 4; i++) { q.rotate(PI / 2); q.fillStyle = fade(q.createLinearGradient(0, 0, 126, 0), [[0, 'rgba(255,246,236,.95)'], [.25, 'rgba(255,220,200,.35)'], [1, 'rgba(255,200,180,0)']]); q.beginPath(); q.moveTo(0, -2.6); q.lineTo(126, 0); q.lineTo(0, 2.6); q.fill() } }
+const halo = canvas(256, 256); { const q = halo.getContext('2d'); q.fillStyle = fade(q.createRadialGradient(128, 128, 0, 128, 128, 128), [[0, 'rgba(255,190,170,0)'], [.42, 'rgba(255,184,164,0)'], [.78, 'rgba(255,190,170,.2)'], [.9, 'rgba(255,226,214,.42)'], [1, 'rgba(255,190,170,0)']]); q.fillRect(0, 0, 256, 256) }
 let veil = false;      /* while true, only the dark glass is painted, no light */
 const stamp = (c, x, y, w, a) => { if (a > .005 && !veil) { g.globalAlpha = a > 1 ? 1 : a; g.drawImage(c, x - w / 2, y - w / 2, w, w) } };
 const lamp = (k, x, y, w, a) => stamp(LAMP[k], x, y, w, a), haze = (k, x, y, w, a) => stamp(HAZE[k], x, y, w, a);
@@ -200,8 +202,11 @@ const BOXES = [{ x: -.41, z: .12, w: .108, h: .78, yaw: .55, c: 'mint' }, { x: -
 
 /* ---------- where everything stands ---------- */
 let skyline = new Float32Array(1), W = 0, H = 0, D = 1, tall = true, S = 1, cx = 0, base = 0, shore = 0, dust, land, title = null, twinkles = [], formX = 0, formY = 0;
-let ink = 0, form = 0, grow = 0, home = 1, cam = 0, lean = 0, dim = 0, birth = 0, spin = 0, twist = .15, glow = 0, chosen = 2, T = 0, wishes = 0, picked = -1, tilt = 0, lite = 0, comet = null, sparks = [], bits = [], rings = [];
-const spotOf = () => { const s = tall ? min(H * .56, W * 1.08) : min(H * .8, W * .56); return { x: cx, y: mix(tall ? H * .665 : H * .5 + s * .49, base, home), s: mix(s, S, home) } };
+let ink = 0, form = 0, grow = 0, home = 1, cam = 0, lean = 0, dim = 0, birth = 0, spin = 0, twist = .15, glow = 0, chosen = 2, T = 0, wishes = 0, picked = -1, tilt = 0, lite = 0, comet = null, sparks = [], bits = [], rings = [], meteors = [];
+const spotOf = () => {
+  const top = max(34, H * .062), low = max(H * .55, min(H * .7, H - 212 - clamp(W * .13, 46, 78)) - 8), s = tall ? min(W * 1.03, (low - top) / 1.035) : min(H * .8, W * .56);
+  return { x: cx, y: mix(tall ? top + (low - top - s * 1.035) * .6 + s : H * .5 + s * .49, base, home), s: mix(s, S, home) };
+};
 /* where a point of the tree belongs right now */
 const goal = (p, at) => { const q = p.a + spin, z = sin(q) * p.r, k = FAR / (FAR - z); return [at.x + cos(q) * p.r * k * at.s, at.y - ((p.y - EYE) * k + EYE) * at.s, z] };
 
@@ -283,8 +288,8 @@ function drawTree(at) {
   for (const p of tree) {
     if (p.kind === 'top') continue; const on = got(p), wish = p.seat > 0 && p.seat < wishes, mine = p.seat > 0 && p.seat === picked; if (p.kind === 'dust' && (!on || lite && p.d > .6)) continue;
     const near = p.r ? .5 + p.Z / p.r * .5 : .6, seen = mix(1, mix(.2, 1, near), p.e), hit = grow < 1 && on ? Math.exp(-(grow - p.t) * 16) : 0, run = max(0, 1 - abs(1 - p.y - wave) * 8) * (grow < 1 ? 0 : 1), tw = .76 + .24 * sin(T * p.sp + p.ph);
-    const a = mix(.75, p.l, p.e) * seen * tw * lit * (p.kind === 'dust' ? on : .5 + .5 * on) * (1 + run * .5 + hit + glow * .4), w = mix(p.sw, p.w * size * mix(.76, 1.12, near), p.e) * (1 + hit * 1.1 + run * .15 + (wish ? .35 : 0) + (mine ? .6 : 0)), c = wish || hit > .3 ? 'coral' : p.e < .5 ? 'ice' : p.c;
-    lamp(c, p.X, p.Y, w, a); if (p.w > 22 && near > .5 && p.e > .9) stamp(ray, p.X, p.Y, w * 2.3, a * .5 * tw); if (hit > .05 && p.kind !== 'dust' || wish) haze('coral', p.X, p.Y, w * 3.4, (hit * (p.kind === 'bulb' ? .14 : .36) + (wish ? .34 * tw : 0) + (mine ? .4 : 0)) * lit); if (mine) stamp(ray, p.X, p.Y, w * 3.4, .9 * lit);
+    const a = mix(.75, p.l, p.e) * seen * tw * lit * (p.kind === 'dust' ? on : .5 + .5 * on) * (1 + run * .5 + hit + glow * .4), w = mix(p.sw, p.w * size * mix(.76, 1.12, near), p.e) * (1 + hit * mix(.35, .95, span(p.r, .08, .34)) + run * .15 + (wish ? .35 : 0) + (mine ? .6 : 0)), c = wish || hit > .3 ? 'coral' : p.e < .5 ? 'ice' : p.c;
+    lamp(c, p.X, p.Y, w, a); if (p.w > 22 && near > .5 && p.e > .9) stamp(ray, p.X, p.Y, w * 2.3, a * .5 * tw); if (hit > .05 && p.kind !== 'dust' || wish) haze('coral', p.X, p.Y, w * 3.4, (hit * (p.kind === 'bulb' ? .1 : .32 * mix(.22, 1, span(p.r, .08, .34))) + (wish ? .34 * tw : 0) + (mine ? .4 : 0)) * lit); if (mine) stamp(ray, p.X, p.Y, w * 3.4, .9 * lit);
     if (floor && (lite ? p.w > 13 && p.d > .3 : p.kind !== 'dust' || p.d > .7)) { const f = 1 - p.y, y = b + (b - p.Y) * .5; if (y < H + 20) { g.globalAlpha = clamp(a * (.08 + .24 * f) * floor, 0, 1); g.drawImage(LAMP[c], p.X + sin(y * .13 + T * 1.5) * (1 + (y - b) * .025) - w * .55, y - w * 1.25, w * 1.1, w * 2.5) } }
   }
   const p = tree[TOP]; if (wishes > 0 || grow > 0) { const tw = .86 + .14 * sin(T * 1.7), r = s * .05, on = soft(span(grow, 0, .1)), me = picked === 0 ? 1 : 0;      /* the first gift, on top */
@@ -307,6 +312,7 @@ function drawBox(b, gx, gy) {
   path(front.map(i => [half(low[i], low[(i + 1) % 4]), half(top[i], top[(i + 1) % 4])]), .3);
   if (b.open > .02) { const up = w * 3.6, y = y0 - b.h * w, xs = top.map(p => p[0]), l = min(...xs), r = max(...xs); g.globalAlpha = b.open; g.fillStyle = fade(g.createLinearGradient(0, y, 0, y - up), [[0, 'rgba(255,170,150,.13)'], [.4, 'rgba(255,160,140,.045)'], [1, 'rgba(255,160,140,0)']]);
     for (let i = 0; i < 7; i++) { const k = i / 7 * .5, m = (l + r) / 2, u = (r - l) / 2 * (1 - k * .9), v = (r - l) / 2 * 2.7 * (1 - k * 1.5); g.beginPath(); g.moveTo(m - u, y); g.lineTo(m - v, y - up); g.lineTo(m + v, y - up); g.lineTo(m + u, y); g.fill() } haze('coral', x0, y, w * 2.4, .8 * b.open) }
+  if (b.hop > .01) haze(b.c, x0, y0 - (b.h + .06) * w, w * 1.9, b.hop * 4 * lit);
   top.concat(low.filter((c, i) => i !== back)).forEach(p => lamp('white', p[0], p[1], 15 * size, lit));
   glass(l0.concat(l1)); path(side.filter(([i, j]) => i !== back && j !== back).map(([i, j]) => [l0[i], l0[j]]).concat(side.map(([i, j]) => [l1[i], l1[j]]), [0, 1, 2, 3].filter(i => i !== back).map(i => [l0[i], l1[i]])), .56);
   const mid = side.map(([i, j]) => half(l1[i], l1[j])), k = half(mid[0], mid[2]); path([[mid[0], mid[2]], [mid[1], mid[3]], ...front.map(i => [mid[i], half(l0[i], l0[(i + 1) % 4])])], .45);
@@ -314,7 +320,7 @@ function drawBox(b, gx, gy) {
   l1.concat(l0.filter((c, i) => i !== back)).forEach(p => lamp('white', p[0], p[1], 14 * size, lit)); loops.forEach(l => l.slice(1).forEach(p => lamp('white', p[0], p[1], 11 * size, lit))); lamp('white', k[0], k[1], 19 * size, lit);
 }
 function drawTitle(gx, gy, rest) {
-  if (!title) return; const a = (1 - .8 * dim) * (1 - span(cam, .05, .45)); if (a <= 0 || !rest && ink < 1) return; const wave = T * .22 % 2.4 - .3, at = b => { const e = soft(span(ink, b.d * .45, .5 + b.d * .45)); return [mix(b.fx, b.x, e) + gx * .4, mix(b.fy, b.y, e) + gy * .9, e] };
+  if (!title) return; const a = (1 - (tall ? 1 : .8) * dim) * (1 - (tall && form > 0 ? span(cam, .004, .1) : span(cam, .05, .45))); if (a <= 0 || !rest && ink < 1) return; const wave = T * .22 % 2.4 - .3, at = b => { const e = soft(span(ink, b.d * .45, .5 + b.d * .45)); return [mix(b.fx, b.x, e) + gx * .4, mix(b.fy, b.y, e) + gy * .9, e] };
   if (!rest) { title.beads.forEach((b, i) => { const run = max(0, 1 - abs(b.d - wave) * 5), k = run * .6 + (i % 3 ? 0 : .34 * (.5 + .5 * sin(T * 1.6 + b.ph))); if (k > .04) { const [x, y] = at(b); lamp('white', x, y, b.w * (1.05 + run * .4), a * k) } }); return }
   const pos = title.beads.map(at); g.globalAlpha = .36 * a * soft(span(ink, .85, 1)); g.strokeStyle = '#ffd9cc'; g.lineWidth = max(.9, title.px * .014); g.lineCap = 'round'; g.beginPath(); for (const [i, j] of title.links) { g.moveTo(pos[i][0], pos[i][1]); g.lineTo(pos[j][0], pos[j][1]) } g.stroke();
   pos.forEach(([x, y, e], i) => lamp('white', x, y, title.beads[i].w, a * (.12 + .64 * e)));
@@ -340,11 +346,15 @@ function draw() {
   });
   g.globalCompositeOperation = 'lighter'; const clearSky = (x, y) => y > -12 && y < end - skyline[clamp(round(x), 0, W)] - 1;
   for (const s of twinkles) { const y = s.y + roll; if (clearSky(s.x, y)) { const a = (.35 + .65 * Math.pow(.5 + .5 * sin(T * s.sp + s.ph), 2)) * (1 - .3 * dim); streak(s.c, s.x, y, s.w, a); if (s.w > 12 && tilt < .1) stamp(ray, s.x, y, s.w * 2.2, a * .5) } }
+  for (const m of meteors) {      /* a shooting star, behind the tree */
+    if (m.t < 0) continue; const x = m.x - m.go * m.t * .87, y = m.y + m.go * m.t * .5, l = m.go * .42 * min(1, m.t * 3), a = Math.pow(sin(m.t * PI), .7) * (1 - .8 * dim); if (!clearSky(x, y)) continue;
+    g.globalAlpha = a; g.lineWidth = 1.7; g.lineCap = 'round'; g.strokeStyle = fade(g.createLinearGradient(x + l * .87, y - l * .5, x, y), [[0, 'rgba(170,200,255,0)'], [.7, 'rgba(214,228,255,.4)'], [1, '#fff']]); g.beginPath(); g.moveTo(x + l * .87, y - l * .5); g.lineTo(x, y); g.stroke(); lamp('white', x, y, 17, a);
+  }
   if (form > 0) drawTree(at); else drawStray(clearSky);
   if (dim) { const r = min(W * .75, 460); g.globalCompositeOperation = 'source-over'; g.globalAlpha = dim; g.save(); g.translate(formX, formY); g.scale(1, .62); g.fillStyle = fade(g.createRadialGradient(0, 0, 0, 0, 0, r), [[0, 'rgba(6,12,30,.8)'], [.5, 'rgba(6,12,30,.52)'], [1, 'rgba(6,12,30,0)']]); g.fillRect(-r, -r, r * 2, r * 2); g.restore(); g.globalCompositeOperation = 'lighter' }
   if (lake) { const row = () => [0, 4, 1, 3, 2].forEach(i => drawBox(BOXES[i], gx, gy)); BOXES.some(b => b.open || b.hop) ? row() : keep('boxes', [view, birth].join(), min(...BOXES.map(b => b.Y - b.W * (b.h + 2.4))) + gy, max(...BOXES.map(b => b.Y + b.W * 1.6)) + gy, row, true); g.globalCompositeOperation = 'lighter' }
   drawTitle(gx, gy);
-  for (const p of rings) { g.globalAlpha = (1 - p.t) * .7; g.strokeStyle = '#ffc9ba'; g.lineWidth = 1.4 * (1 - p.t) + .4; g.beginPath(); g.arc(p.x, p.y, out(p.t) * p.r, 0, TAU); g.stroke() }
+  for (const p of rings) stamp(halo, p.x, p.y, out(p.t) * p.r * 2.3, Math.pow(1 - p.t, 1.8) * .55);
   for (const p of sparks) lamp(p.c, p.x, p.y, p.w * (1 - p.t * .6), (1 - p.t) * p.a);
   for (const p of bits) lamp(p.c, p.x, p.y, p.w, p.a);
   if (comet) { const f = comet.f || 0, w = comet.w; haze('coral', comet.x, comet.y, w * (5.5 + f * 5), .85 * comet.a); lamp('coral', comet.x, comet.y, w * 2.2, comet.a); lamp('white', comet.x, comet.y, w * 1.5, comet.a); stamp(ray, comet.x, comet.y, w * (4 + f * 7), comet.a) }
@@ -363,9 +373,16 @@ function tick(now) {
   tilt = dt ? abs(cam - was) / dt : 0;
   if (comet && comet.trail && !calm.matches) for (let i = 0; i < 4; i++) sparks.push({ x: comet.x + bell() * 5, y: comet.y + bell() * 5, vx: bell() * 26, vy: 40 + tilt * H * .55 + rnd() * 60, w: 6 + rnd() * 9, c: rnd() < .55 ? 'coral' : rnd() < .5 ? 'gold' : 'white', a: .9, t: 0, life: .7 + rnd() * .9 });
   sparks = sparks.filter(p => (p.t += dt / p.life) < 1); for (const p of sparks) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .985 }
-  rings = rings.filter(p => (p.t += dt / p.life) < 1); draw();
+  rings = rings.filter(p => (p.t += dt / p.life) < 1); meteors = meteors.filter(p => (p.t += dt / p.life) < 1);
+  if (mode === 'ground' && !calm.matches) {      /* while nobody touches it: now and then a shooting star, and until the first gift the boxes lift their lids in turn */
+    if (T > nextFall) { fall(0); nextFall = T + 8 + rnd() * 7 }
+    if (!wishes && T > nextPeek) { const b = BOXES[[2, 0, 3, 1, 4][peeks++ % 5]]; nextPeek = T + 4.6; run(1000, t => { b.hop = mode === 'ground' ? sin(t * PI) * .2 : 0 }, straight) }
+  }
+  draw();
 }
-const burst = (x, y, r, n = 26) => { if (calm.matches) return; rings.push({ x, y, r, t: 0, life: 1.1 }, { x, y, r: r * .55, t: 0, life: .8 }); for (let i = 0; i < n; i++) { const a = rnd() * TAU, v = r * (.25 + rnd()); sparks.push({ x, y, vx: cos(a) * v, vy: sin(a) * v + 12, w: 5 + rnd() * 9, c: rnd() < .6 ? 'coral' : 'white', a: 1, t: 0, life: .6 + rnd() * .9 }) } };
+let nextFall = 5.2, nextPeek = 4, peeks = 0;
+const fall = wait => { if (!calm.matches) meteors.push({ x: W * (.62 + rnd() * .5), y: H * (cam > .5 ? .04 + rnd() * .3 : tall ? .17 + rnd() * .1 : .05 + rnd() * .16), go: max(W * .62, 330) * (.8 + rnd() * .5), t: -wait, life: 1.15 + rnd() * .35 }) };
+const burst = (x, y, r, n = 26) => { if (calm.matches) return; rings.push({ x, y, r, t: 0, life: 1.5 }, { x, y, r: r * .5, t: 0, life: 1 }); for (let i = 0; i < n; i++) { const a = rnd() * TAU, v = r * (.25 + rnd()); sparks.push({ x, y, vx: cos(a) * v, vy: sin(a) * v + 12, w: 5 + rnd() * 9, c: rnd() < .6 ? 'coral' : 'white', a: 1, t: 0, life: .6 + rnd() * .9 }) } };
 
 /* ---------- opening a box ---------- */
 let mode = 'ground', gifts = [], owner = false, able = null, sharing = false;
@@ -410,7 +427,7 @@ async function rise(text) {
   run(5200, () => { if (comet) [comet.x, comet.y] = goal(star, spotOf()) }, straight);
   await nap(350); run(2100, t => { form = t }, straight); await nap(1350); wishes = max(wishes + 1, gifts.length);
   await run(3300, t => { grow = t; if (comet) comet.a = 1 - span(t, .02, .16); if (comet && comet.a <= 0) comet = null }, t => mix(t, soft(t), .6));
-  comet = null; grow = 1; form = 1; run(1500, t => { glow = sin(t * PI) }, straight); face = null;
+  comet = null; grow = 1; form = 1; run(1500, t => { glow = sin(t * PI) }, straight); face = null; [0, .45, 1.2].forEach(fall);      /* the wish is made: shooting stars */
 }
 
 /* ---------- the words under the tree ---------- */
@@ -419,7 +436,7 @@ const day = at => new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeri
 const verb = () => sharing ? '보내기' : '복사하기';
 function told() {      /* where the gift is now, in one line */
   if (reading >= 0) return; const here = state === 'here';
-  $('sent').textContent = { going: able ? '보낸 사람에게 전하는 중이에요' : '', gone: owner ? '나만 볼 수 있게 간직했어요' : '이 페이지를 보낸 사람에게 전했어요', lost: '아직 전하지 못했어요. 인터넷을 확인하고 다시 보내 주세요.', here: sharing ? '보낸 사람에게 살짝 보내 주세요' : '복사해서 보낸 사람에게 살짝 알려 주세요' }[state] || '';
+  $('sent').textContent = { going: able ? '보낸 사람에게 전하는 중이에요' : '', gone: owner ? '나만 볼 수 있게 간직했어요' : '이 페이지를 보낸 사람에게 전했어요', lost: '아직 전하지 못했어요. 인터넷을 확인하고 다시 보내 주세요.', here: sharing ? '보낸 사람에게 살짝 알려 주세요' : '복사해서 보낸 사람에게 살짝 알려 주세요' }[state] || '';
   $('retry').hidden = state !== 'lost'; $('again').hidden = state === 'lost'; $('copy').hidden = !here; $('copy').textContent = '선물 ' + verb(); $('again').className = here ? 'bare' : 'btn'; seat();
 }
 /* everything written on this visit, and anything never copied before, as one line for a message */
