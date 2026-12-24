@@ -107,6 +107,39 @@ background:var(--mark) 0 100%/18px 18px no-repeat,var(--mark) 100% 100%/18px 18p
 .wide #letter{max-height:min(var(--rows,9999px),calc(var(--h) - 112px))}
 #fold{opacity:0;transition:opacity .5s,background .2s,border-color .2s}
 #mailroom.full #fold{opacity:1}
+
+/* the question in front of the letter: four empty circles on a thread, each lights up with its digit */
+#gate{transition:none}
+#ticket{position:absolute;left:16px;right:16px;display:grid;justify-items:center;opacity:0;transition:opacity .3s}
+.on #ticket{opacity:1}
+#shutl{font-size:34px;line-height:1.1}
+#ask{margin-top:7px;font-size:clamp(23px,7vw,28px);line-height:1.15;color:var(--coral);text-wrap:balance}
+#slots{position:relative;display:flex;gap:24px;margin-top:17px}
+#slots::before{content:'';position:absolute;left:20px;right:20px;top:50%;height:1px;background:rgba(255,226,212,.45)}
+#slots i{position:relative;display:grid;place-items:center;width:46px;height:46px;border:1px solid rgba(255,230,214,.62);border-radius:50%;background:#0f1838;font-style:normal;font-size:36px;line-height:1;transition:border-color .25s,box-shadow .25s,background .25s}
+#slots i.lit{border-color:#ffd9cc;background:#33294a;box-shadow:0 0 20px rgba(255,146,126,.6),inset 0 0 12px rgba(255,146,126,.3)}
+.on #slots i.next{border-color:var(--coral);animation:wink 1.5s ease-in-out infinite}
+.wait #slots i{animation:wink .7s ease-in-out infinite}
+.won #slots i{border-color:#fff;background:#ff9a88;color:#2a1231;box-shadow:0 0 34px rgba(255,170,150,.95)}
+.won #leave{visibility:hidden}
+.no #slots{animation:shake .48s}
+#code{position:absolute;inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);padding:0;border:0;opacity:0;font-size:24px;cursor:pointer}
+#slots:has(#code:focus-visible){outline:0}
+#nope{min-height:1.15em;margin-top:9px;font-size:24px;line-height:1.15;color:var(--soft)}
+.flat #ticket{right:auto;width:270px}
+.flat #shutl{font-size:28px}
+.flat #ask{margin-top:3px;font-size:24px}
+.flat #slots{margin-top:9px}
+.flat #slots i{width:42px;height:42px;font-size:33px}
+.flat #nope{margin-top:6px;font-size:22px}
+.big #shutl{font-size:46px}
+.big #ask{margin-top:10px;font-size:35px}
+.big #slots{gap:28px;margin-top:22px}
+.big #slots i{width:60px;height:60px;font-size:46px}
+.big #nope{margin-top:12px;font-size:29px}
+.big #leave{font-size:29px}
+@keyframes wink{50%{box-shadow:0 0 18px rgba(255,146,126,.75)}}
+@keyframes shake{20%,60%{translate:-9px}40%,80%{translate:9px}}
 #turns{gap:2px 6px;color:var(--soft);font-size:25px}
 
 .wide #low{left:var(--x);right:auto;top:var(--y);bottom:auto;padding:0;max-width:calc(var(--cut) - var(--x));justify-items:start;text-align:left;align-content:start}
@@ -157,6 +190,15 @@ background:var(--mark) 0 100%/18px 18px no-repeat,var(--mark) 100% 100%/18px 18p
   <section id="mailroom" class="off" role="dialog" aria-modal="true" aria-label="편지">
     <div id="paper"><div id="letter" tabindex="0"><p id="lines"></p></div><i id="onward"></i></div>
     <button id="fold" class="btn" type="button">편지 접기</button>
+  </section>
+  <section id="gate" class="off" role="dialog" aria-modal="true" aria-labelledby="shutl">
+    <form id="ticket" novalidate>
+      <h2 id="shutl">편지가 잠겨 있어요</h2>
+      <label id="ask" for="code">HINT : 민기의 전화번호 뒷자리는?</label>
+      <div id="slots"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="done" aria-describedby="nope"></div>
+      <p id="nope" role="alert"></p>
+      <button id="leave" class="bare" type="button">닫기</button>
+    </form>
   </section>
   <button id="post" class="box" type="button" aria-label="트리에 걸린 편지 열기" hidden></button>
   <button id="tone" class="bare" type="button" aria-pressed="true" aria-label="오르골 소리"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="tune"><path d="M11 23V9.500L24 6.500V20"/><circle cx="8.600" cy="23.200" r="2.900"/><circle cx="21.600" cy="20.200" r="2.900"/><circle cx="11" cy="9.500" r="1.300"/><circle cx="24" cy="6.500" r="1.300"/></g><path class="cut" d="M5 5L27 27"/></svg></button>
@@ -255,8 +297,8 @@ const BOXES = [{ x: -.41, z: .12, w: .108, h: .78, yaw: .55, c: 'mint' }, { x: -
 /* ---------- where everything stands ---------- */
 let skyline = new Float32Array(1), W = 0, H = 0, D = 1, tall = true, S = 1, cx = 0, base = 0, shore = 0, dust, land, title = null, twinkles = [], formX = 0, formY = 0;
 let ink = 0, form = 0, grow = 0, home = 1, cam = 0, lean = 0, dim = 0, birth = 0, spin = 0, twist = .15, glow = 0, chosen = 2, T = 0, wishes = 0, picked = -1, tilt = 0, lite = 0, comet = null, sparks = [], bits = [], rings = [], meteors = [], act = 0, pose = 0, beat = 1, flash = 0, core = [0, 0], step = .016;
-const LETTER = new TextDecoder().decode(Uint8Array.from(atob('66mU66asIO2BrOumrOyKpOuniOyKpH4KCuygleyVhOyVvCwg64KYIOuvvOq4sOyVvCEK7Yq466as7JeQIOuLrOumsCDtjrjsp4Drpbwg7LC+7JWY64SkISEKCuutkOudvOuPhCDtlbTso7zqs6Ag7Iu27JeI64qU642wLCDsmKTripgg65SxIOydtOufsCDqsbgg7ZW07KO86rOgIOyLtuuLpOuKlCDsg53qsIHsnbQg64Ks7KeAIOutkOyVvC4uCuq3uOuemOyEnCDqt7jrg6Ug67CU66GcIOunjOuTpOyWtOu0pOyWtC4K66y866GgIOuCtOqwgCDri6Qg66eM65OgIOqxtCDslYTri4jqs6Ag7YG066Gc65Oc6rCAIOuLpCDtlbTso7zquLQg7ZaI7KeA66eMIOOFjuOFjgrslrTsqIzrk6B+IO2BrOumrOyKpOuniOyKpOyXkCDqsJnsnbQg66q7IOyeiOuKlCDqsowg7JWE7Ims7JuM7IScIOydtOufsCDqsbDrnbzrj4Qg7ZW067SQLgoK7YGs66as7Iqk66eI7Iqk66W8IOyXrOyekOy5nOq1rOuekSDrs7Trgrgg7KCB7J20IO2VnCDrsojrj4Qg7JeG7Ja07IScLCDrhIjrnpEg7IKs6reA66m07IScIOyCrOyLpCDsmKztlbQg7YGs66as7Iqk66eI7Iqk66W8IOq4sOuMgO2WiOyXiOuKlOuNsH4g662QLCwg7KKL7J2AIOqxsCDrqLnqs6Ag7JiI7IGcIOqxsCDrs7Trn6wg6rCA6rOgIOyLtuyXiOuKlOuNsCwg7Jes64qQIOuVjOyymOufvCDripgg7ZWY642YIOqyg+unjCDtlbTshJwg66+47JWI7ZWY6rOgIOyVhOyJrOyatCDrp4jsnYzsnbQg7LukLgrrrLzroaAg7KKL7J2AIOuniOydjOuPhCDsnojsp4Drp4wuLn4K6re4656Y7IScIOuLpOydjCDtgazrpqzsiqTrp4jsiqTsl5DripQg64K06rCAIOuNlCDsl7Tsi6ztnogg7KSA67mE7ZW07IScLCDsoovsnYAg6rGwIOuoueydtOqzoCDsmIjsgZwg6rGwIOuztOufrCDqsIgg7IiYIOyeiOuPhOuhnSDrhbjroKXtlbTrs7zqsox+Cgrsp6fsnYAg7Y647KeA7KeA66eMIOydveyWtOykmOyEnCDqs6Drp5nqs6AhIO2OuOyngCDssL7slYTspJjshJwg6rOg66eI7JuMIQrsgqzrnpHtlbQhIQrtkbkg7Ims64uk6rCAIO2VnCDsgrQg642UIOuoueqzoCDrs7TsnpAh'), c => c.charCodeAt(0)));
-const post = { star: null, on: 0, lift: 0, flap: 0, pull: 0, sink: 0, read: 0, nod: 0, seen: false, bare: false, X: 0, Y: 0, W: 0, sheet: [0, 0, 1, 1] };
+let LETTER = ''; const SEAL = 'gcYni4+aWue0/+IrH/G50+5X8eJP1JJ0TTUpr5Ye6dZuO4At65MtZkTpQg8531rLY6n7jvxvd5TmLocBz9hlUpWa7/Q9tXXuo3yQszvGQehl8O8aahP82/Kk5Vg9IIW8IwqBQBdo41DCJMNroZKkfG/aRp7CyGxwceGzGRBDIXdRUIiwuQLuSWK8VzXkzFxi1f9wz55qrv3rU+4R8FUDYksAzpbCrEMAkZiowGKOpAgTPwtBjkwAccF0e49tGhx1cqXLGd5Pr4H+OJTqOPenogfwQs5hoRKKNk13Yxt4UeljAOKpgww3andQk3qKR6UzrLmHfinaxl9tOfncRc8G7Qyyeyc5+nGVbNoOnAv1WlcWVKJS8Gac+lSfYOLJk+OPffPlOtp+V49B/kUCU5wqOXA24UzQodR8uHFlgkKHEdi+QG4kIpcXY9eeJjExFYFnaUOk+DOqzhztAejyVVkGA9sE42n6js6/vqt1JgBV7tsUTlrNdOpBoV9NuiVvHUOak7I6O93nkaOKKiZgVrJOs3e89KEcMfKid8Y13MwpEVkoOyKqiMLpliQScL5XflYuuswCue7WVnWV9WRThfrfQWFV9vB7G+tPGnLYUbn4ngQLAQwzrEKbamvvF6rayXUIwGQBg6kRRIRzh8UfzOToK/ENhvf841TzkazluuCyO3qf+9iveo0lheZbV0TJnCVde767QHqlmtet2WI1KMnZzUBnOCMVgcj6qOopI86Mz6YcP6qtRLwVLrymfmSdJVkFAMM52+mZ2h0ZnCfDxrs+GfFF37hcorWYUN2otWQB5YiIW61ZMhpSf9ZFZKDmAHVE1k8Ep55aGvfkFdEWjR45Vl5eQiWKDIDzzOod1GmtZzKbmVpdKGCiRi9eEkVBNbDFuCEqt/uQWOGU3JhD0742LybYrjTRqyS4sw/lqLbXm+HbNhts/0P2u3zLklCcRRp2IRSZ/n94vtKVqyQG70nzCZDpBOa9EbY2mMLUeAYKNQb99J3dD4N119VWe1kqf0hIiqOtRr3mEDUaZ/Bzh+Mha4btPwBvH/LuPjHKUIECMWOzj8O8v8CVgMIyH7U8niD/WJgVyXZiak4UvLVLARdBuJFa3/YYuLCyIG3djNyFvCVtRiuwtvilPnI2g4URFsfabDQF6WyzzKHS6a9Mi0eHaj7sonFIgRBLpWlzI0/cmjTqnHnZDm8P431B2bqdk61/byhjkRhzGGbjqgT4RSF80fXV2vhb1LguaQdQcV3bNeV0Z1IKNwZ0xCJUb4JYyj/7O/Np+0P9pY0VL+fKoIGOmPtYjyVoAzY5MhFjjzVTJo3BPqseDKs85umnD5xCYDw9QYUuX7BNttHILYcxrnpeN06JBxhxHU/JpMOZkTaAzBS1q8T/ESHgRZZatew=';      /* the letter, locked with a number that only she can guess: neither the number nor the words are written in this page */
+const post = { star: null, on: 0, lift: 0, flap: 0, pull: 0, sink: 0, read: 0, nod: 0, lock: 0, lw: 1, lx: 0, ly: 0, shake: 0, win: 0, seen: false, found: false, bare: false, X: 0, Y: 0, W: 0, sheet: [0, 0, 1, 1] };
 const spotOf = () => {
   const top = max(34, H * .062), low = max(H * .55, min(H * .7, H - 212 - clamp(W * .13, 46, 78)) - 8), s = tall ? min(W * 1.03, (low - top) / 1.035) : min(H * .8, W * .56);
   return { x: cx, y: mix(tall ? top + (low - top - s * 1.035) * .6 + s : H * .5 + s * .49, base, home), s: mix(s, S, home) };
@@ -305,7 +347,7 @@ function placeBoxes() {
     const e = $('boxes').children[i]; if (!e) return; const w = max(48, b.W * 1.5), h = b.W * (b.h + .95); e.style.cssText = 'left:' + (b.X - w / 2) + 'px;top:' + (b.Y - h + b.W * .35) + 'px;width:' + w + 'px;height:' + h + 'px' });
 }
 function fit(again) {
-  const b = main.getBoundingClientRect(); if (!b.width || !again && W === round(b.width) && (H === round(b.height) || document.activeElement === $('gift'))) return;      /* a phone keyboard must not squash the sky */
+  const b = main.getBoundingClientRect(); if (!b.width || !again && W === round(b.width) && (H === round(b.height) || document.activeElement === $('gift') || document.activeElement === $('code'))) return;      /* a phone keyboard must not squash the sky */
   W = round(b.width); H = round(b.height); D = min(devicePixelRatio || 1, lite > 1 ? 1.25 : 2, Math.sqrt(5.2e6 / (W * H))); tall = W < H * 1.15; sky.width = round(W * D); sky.height = round(H * D); sky.style.height = H + 'px';
   S = tall ? min(H * .53, W * 1.06) : min(H * .7, W * .52); cx = tall ? W / 2 : W * .68; base = H * (tall ? .735 : .775); shore = base - S * .1;
   makeTitle(); makeSky(); makeLand(); placeBoxes(); aim(); draw();
@@ -368,10 +410,10 @@ function drawTree(at) {
 }
 /* the letter: an envelope of a few stars that hangs from a bough, shut by a small heart. lift: on its way to the front, flap: open, pull: how far the sheet is out */
 function drawPost(at) {
-  if (post.read > 0) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = .7 * post.read; g.fillStyle = '#050a19'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter' }
+  if (post.read > 0) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = mix(.7, .84, post.lock) * post.read; g.fillStyle = '#050a19'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter' }
   if (!post.star || post.on <= 0) return; const p = post.star, e = soft(post.lift), k = FAR / (FAR - p.Z), hung = max(28, at.s * .085) * k * mix(.4, 1, out(post.on)) * (1 + .16 * post.nod), sway = ((calm.matches ? 0 : .07 * sin(T * 1.05)) - clamp(twist * .35, -.3, .3)) * (1 - e), drop = at.s * .03 + hung * .33;
-  const w = mix(hung, min(W * .6, H * .5, 320), e), x = mix(p.X - sin(sway) * drop, W / 2, e), y = mix(p.Y + cos(sway) * drop, H * .54, e) - sin(e * PI) * H * .05 + post.sink * H * .14, ca = cos(sway), sa = sin(sway), P = (u, v) => [x + (u * ca - v * sa) * w, y + (u * sa + v * ca) * w];
-  const lit = post.on * (1 - post.sink) * mix((1 - .6 * dim) * mix(.4, 1, span(p.Z, -.12, .08)), 1, e), call = post.seen ? 0 : Math.pow(max(0, sin(T * 1.7)), 6) * (1 - e), size = clamp(w / 60, .7, 1.7); post.X = x; post.Y = y; post.W = w; post.sheet = [x, y - w * .61, w * .86, w * .58];
+  const w = mix(hung, mix(min(W * .6, H * .5, 320), post.lw, post.lock), e), x = mix(p.X - sin(sway) * drop, mix(W / 2, post.lx, post.lock), e) + post.shake * 9, y = mix(p.Y + cos(sway) * drop, mix(H * .54, post.ly, post.lock), e) - sin(e * PI) * H * .05 + post.sink * H * .14, ca = cos(sway), sa = sin(sway), P = (u, v) => [x + (u * ca - v * sa) * w, y + (u * sa + v * ca) * w];
+  const lit = post.on * (1 - post.sink) * mix((1 - .6 * dim) * mix(.4, 1, span(p.Z, -.12, .08)), 1, e), call = max(post.win, post.seen ? 0 : Math.pow(max(0, sin(T * 1.7)), 6) * (1 - e)), size = clamp(w / 60, .7, 1.7); post.X = x; post.Y = y; post.W = w; post.sheet = [x, y - w * .61, w * .86, w * .58];
   const paint = (c, q) => { g.globalCompositeOperation = 'source-over'; g.globalAlpha = post.on * (1 - post.sink); g.fillStyle = c; g.beginPath(); q.forEach(v => g.lineTo(...v)); g.closePath(); g.fill(); g.globalCompositeOperation = 'lighter' }, edge = (a, ...q) => { g.globalAlpha = clamp(a * lit, 0, 1); g.beginPath(); q.forEach((v, i) => i ? g.lineTo(...v) : g.moveTo(...v)); g.stroke() };
   const A = P(-.5, -.33), B = P(.5, -.33), C = P(.5, .33), E = P(-.5, .33), M = P(0, .05), turn = cos(post.flap * PI), F = P(0, -.33 + .43 * turn), top = () => { paint(turn < 0 ? '#2c2a50' : '#262750', [A, F, B]); edge(.95, A, F, B); lamp(turn < 0 ? 'white' : 'coral', ...F, 13 * size, lit * (turn < 0 ? 1 : .4)) };
   if (e < .4) { g.strokeStyle = '#ffe3c4'; g.lineWidth = .9 * size; edge(.7 * (1 - e * 2.5), [p.X, p.Y], P(0, -.33)) }
@@ -383,7 +425,8 @@ function drawPost(at) {
   }
   paint('#1a2246', [A, M, B, C, E]); edge(.95, A, E, C, B); edge(.4, E, M, C); if (turn < 0) edge(.95, A, M, B); else { edge(.95, A, B); top() }
   if (turn > .1) {      /* the seal: a small heart, brighter now and then until the letter has been read */
-    const [hx, hy] = P(0, .06 * turn), r = w * mix(.32, .23, e); haze('coral', hx, hy, w * (.9 + call * .5), (.7 + call * .5) * lit * turn); g.globalCompositeOperation = 'source-over'; g.globalAlpha = clamp(lit * turn, 0, 1); g.fillStyle = '#ff9a88'; g.beginPath(); for (let i = 0; i < 40; i++) { const [u, v] = heartAt(i / 40); g.lineTo(hx + (u * ca + v * sa) * r, hy + (u * sa - v * ca) * r) } g.closePath(); g.fill(); g.globalCompositeOperation = 'lighter';
+    const [hx, hy] = P(0, .06 * turn), r = w * mix(.32, .23, e); haze('coral', hx, hy, w * (.9 + call * .5), (.7 + call * .5) * lit * turn); g.globalCompositeOperation = 'source-over'; g.globalAlpha = clamp(lit * turn, 0, 1); g.fillStyle = '#ff9a88'; g.beginPath(); for (let i = 0; i < 40; i++) { const [u, v] = heartAt(i / 40); g.lineTo(hx + (u * ca + v * sa) * r, hy + (u * sa - v * ca) * r) } g.closePath(); g.fill();
+    if (!LETTER && e > .2) { g.globalAlpha = span(e, .2, .9) * lit; g.fillStyle = '#43182c'; g.beginPath(); g.arc(hx, hy - r * .06, r * .092, 0, TAU); g.fill(); g.beginPath(); [[-.045, -.02], [.045, -.02], [.085, .2], [-.085, .2]].forEach(v => g.lineTo(hx + v[0] * r, hy + v[1] * r)); g.fill() } g.globalCompositeOperation = 'lighter';      /* a keyhole, while it is locked */
     haze('white', hx - r * .12, hy - r * .16, r * 1.1, .5 * lit * turn); if (call > .02) stamp(ray, hx, hy, w * 1.5, call * lit)
   }
   [A, B, C, E].forEach((v, i) => { lamp('white', ...v, 14 * size, lit); if (e) stamp(ray, ...v, w * (i % 2 ? .3 : .22), .6 * e * lit) });
@@ -549,15 +592,16 @@ const settle = ms => { const b = BOXES[chosen], from = [b.open, lean, dim]; retu
 async function shut() {
   if (mode !== 'write') return; mode = 'busy'; $('write').classList.add('gone'); field.blur(); await settle(520); mode = 'ground'; main.classList.remove('writing'); $('boxes').children[chosen].focus({ preventScroll: true });
 }
-$('shut').onclick = shut; addEventListener('keydown', e => { if (e.key === 'Escape') mode === 'write' ? shut() : mode === 'letter' ? foldLetter() : mode === 'sky' && comeDown() });
+$('shut').onclick = shut; addEventListener('keydown', e => { if (e.key === 'Escape') mode === 'write' ? shut() : mode === 'letter' ? foldLetter() : mode === 'gate' ? leaveGate() : mode === 'sky' && comeDown() });
 
 /* ---------- the letter on the tree ---------- */
-const room = $('mailroom'), paper = $('paper'), sheet = $('letter'), prose = $('lines'), print = String([...LETTER].reduce((h, c) => h * 31 + c.codePointAt(0) | 0, 7)); let back = 'ground', ends = 0, spot = '';
-try { post.seen = localStorage.getItem('merry-christmas-letter') === print } catch (e) {}      /* a changed letter counts as a new one */
+const room = $('mailroom'), paper = $('paper'), sheet = $('letter'), prose = $('lines'), gate = $('gate'), code = $('code'), slots = [...$('slots').querySelectorAll('i')], print = SEAL.slice(0, 16); let back = 'ground', ends = 0, spot = '', held = '';
+try { post.seen = !!SEAL && localStorage.getItem('merry-christmas-letter') === print } catch (e) {}      /* a changed letter counts as a new one */
+const hid = () => SEAL && !post.seen && !post.found;      /* nobody has touched it yet, so the page may hint at it */
 /* once the tree stands, the envelope is hung on a bough at the front, a little to the right */
 const hang = () => {
-  if (!LETTER || post.star && post.on) return; const q = PI / 2 - .5 - spin, off = p => abs(((p.a - q) % TAU + TAU * 1.5) % TAU - PI);
-  post.star = tips.map(i => tree[i]).filter(p => abs(p.y - .374) < .05 && !taken.has(p)).reduce((a, b) => off(b) < off(a) ? b : a); post.lift = post.flap = post.pull = post.sink = post.read = 0; penned(LETTER, 9000); chime([91, 96], .1, .1);
+  if (!SEAL || post.star && post.on) return; const q = PI / 2 - .5 - spin, off = p => abs(((p.a - q) % TAU + TAU * 1.5) % TAU - PI);
+  post.star = tips.map(i => tree[i]).filter(p => abs(p.y - .374) < .05 && !taken.has(p)).reduce((a, b) => off(b) < off(a) ? b : a); post.lift = post.flap = post.pull = post.sink = post.read = post.lock = 0; chime([91, 96], .1, .1);
   return run(1100, t => { post.on = t }).then(() => burst(post.X, post.Y, S * .12, 12));
 };
 const unhang = () => { const p = post.star, from = post.on; if (p) run(500, t => { post.on = from * (1 - t) }).then(() => { if (post.star === p) post.star = null }) };
@@ -600,18 +644,52 @@ function pen() {
   for (const r of rows) { const text = r.join(' '), s = document.createElement('span'), ms = text ? max(260, text.length * speed) : 180; s.className = 'ln'; inkIn(s, text || '\u00a0'); s.style.transition = 'clip-path ' + round(ms) + 'ms linear ' + round(at) + 'ms'; prose.append(s); at += ms + 60 }
   void prose.offsetWidth; prose.className = 'on'; more(); ends = setTimeout(whole, at + 200);
 }
+/* from the tree to the front. The first time in a visit it asks for the number, after that it opens at once */
 async function openLetter() {
-  if (mode !== 'ground' && mode !== 'sky' || !post.star || post.on < 1) return; back = mode; mode = 'busy'; post.seen = true; try { localStorage.setItem('merry-christmas-letter', print) } catch (e) {}
-  wake(); chime([79, 84, 88, 91], .08, .16); if (!score.length) play(last = 0, 2.6); $(back === 'sky' ? 'above' : 'ground').classList.add('off'); run(800, t => { post.read = t }); await run(1000, t => { post.lift = t }, straight);
-  chime([88, 91, 96, 100], .05, .14); burst(W / 2, post.Y - post.W * .3, S * .3, 26, false); await run(460, t => { post.flap = t }); await run(620, t => { post.pull = t }, out); await penned(LETTER, 1500);
+  if (mode !== 'ground' && mode !== 'sky' || !post.star || post.on < 1) return; back = mode; mode = 'busy'; post.found = true; wake(); chime([79, 84, 88, 91], .08, .16); $(back === 'sky' ? 'above' : 'ground').classList.add('off');
+  if (!LETTER) { post.lock = 1; blank(); gate.classList.remove('off'); seatGate(); code.focus({ preventScroll: true }) }      /* at once, or phones keep the keyboard shut */
+  run(800, t => { post.read = t }); await run(1000, t => { post.lift = t }, straight); if (LETTER) return unfold(); gate.classList.add('on'); mode = 'gate'; if (code.value.length === 4) tryCode();
+}
+async function unfold() {
+  post.seen = true; try { localStorage.setItem('merry-christmas-letter', print) } catch (e) {} if (!score.length) play(last = 0, 1.6);
+  chime([88, 91, 96, 100], .05, .14); burst(W / 2, post.Y - post.W * .3, S * .3, 26, false); await run(460, t => { post.flap = t }); await run(620, t => { post.pull = t }, out); await penned(LETTER, 4000);
   measure(); prose.style.color = 'transparent'; room.classList.remove('off'); sheet.scrollTop = 0; more(); grown(0); post.bare = true; run(560, t => { post.sink = t }); await run(560, grown);
   prose.style.color = ''; room.classList.add('full'); pen(); mode = 'letter'; sheet.focus({ preventScroll: true });
 }
 async function foldLetter() {
   if (mode !== 'letter') return; mode = 'busy'; whole(); room.classList.remove('full'); prose.style.color = 'transparent'; await run(420, t => grown(1 - t)); room.classList.add('off'); paper.style.transform = prose.style.color = ''; post.bare = false;
-  chime([91, 88, 84], .09, .1); run(300, t => { post.sink = 1 - t }); await run(380, t => { post.pull = 1 - t }); await run(320, t => { post.flap = 1 - t }); run(760, t => { post.read = 1 - t }); await run(900, t => { post.lift = 1 - t }, straight);
+  chime([91, 88, 84], .09, .1); run(300, t => { post.sink = 1 - t }); await run(380, t => { post.pull = 1 - t }); await run(320, t => { post.flap = 1 - t }); goBack();
+}
+async function goBack() {
+  run(760, t => { post.read = 1 - t }); await run(900, t => { post.lift = 1 - t }, straight); post.lock = 0;
   mode = back; $(back === 'sky' ? 'above' : 'ground').classList.remove('off'); back === 'ground' ? lay() : told(); follower(); $('post').focus({ preventScroll: true });
 }
+
+/* ---------- the lock: the number turns the sealed letter back into words, a wrong one does not. Nothing here says which number is right ---------- */
+async function unseal(number) {
+  const raw = Uint8Array.from(atob(SEAL), c => c.charCodeAt(0)), box = crypto.subtle, base = await box.importKey('raw', new TextEncoder().encode(number), 'PBKDF2', false, ['deriveKey']);
+  const key = await box.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: raw.slice(0, 16), iterations: 600000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  return new TextDecoder().decode(await box.decrypt({ name: 'AES-GCM', iv: raw.slice(16, 28) }, key, raw.slice(28)));
+}
+/* the envelope above, the question under it, both clear of a phone's keyboard; on a phone held sideways, where a keyboard leaves only a strip at the top, side by side */
+function seatGate() {
+  const f = $('ticket'), flat = !tall && H < 480, big = !tall && !flat; gate.classList.toggle('flat', flat); gate.classList.toggle('big', big); f.style.left = '';
+  const w = flat ? min(W * .24, H * .42, 160) : min(W * .46, H * .26, big ? 280 : 230), high = w * .66 + (big ? 32 : 26), top = flat ? 12 : tall ? clamp(H * .055, 20, 60) : max(12, (H - high - f.offsetHeight) / 2), left = (W - w - 34 - f.offsetWidth) / 2;
+  post.lw = w; post.lx = flat ? left + w / 2 : W / 2; post.ly = flat ? 68 : top + w * .33; f.style.top = round(flat ? top : top + high) + 'px'; if (flat) f.style.left = round(left + w + 34) + 'px';
+}
+const dots = () => slots.forEach((e, i) => { const v = code.value[i] || ''; e.textContent = v; e.classList.toggle('lit', !!v); e.classList.toggle('next', i === code.value.length) }), blank = () => { code.value = held = $('nope').textContent = ''; gate.classList.remove('no', 'won'); dots() };
+code.addEventListener('input', () => {
+  if (gate.classList.contains('wait') || gate.classList.contains('won')) { code.value = held; return } code.value = code.value.replace(/\D/g, '').slice(0, 4); if (code.value) $('nope').textContent = ''; dots(); if (mode === 'gate' && code.value.length === 4) tryCode();
+});
+$('ticket').addEventListener('submit', e => { e.preventDefault(); if (mode === 'gate' && code.value.length < 4) $('nope').textContent = '숫자 네 자리를 적어 주세요.' });
+async function tryCode() {
+  if (mode !== 'gate') return; mode = 'busy'; held = code.value; gate.classList.remove('no'); gate.classList.add('wait'); let text = '', why = '번호가 달라요. 힌트를 다시 봐 주세요.';
+  if (!window.crypto || !crypto.subtle) why = '이 브라우저에서는 열 수 없어요. 다른 브라우저로 열어 주세요.'; else try { text = await unseal(held) } catch (e) {}
+  gate.classList.remove('wait'); if (!text) { blank(); $('nope').textContent = why; void gate.offsetWidth; gate.classList.add('no'); chime([69, 64], .13, .16); run(480, t => { post.shake = sin(t * PI * 5) * (1 - t) }, straight); mode = 'gate'; return }
+  LETTER = text; penned(LETTER, 9000); $('shutl').textContent = '편지가 열렸어요'; gate.classList.add('won'); chime([84, 88, 91, 96, 100], .075, .2); run(1000, t => { post.win = sin(t * PI) }, straight); await nap(640); code.blur(); gate.classList.remove('on'); await nap(280); gate.classList.add('off'); blank(); run(700, t => { post.lock = 1 - t }); await nap(460); unfold();
+}
+async function leaveGate() { if (mode !== 'gate') return; mode = 'busy'; code.blur(); gate.classList.remove('on'); await nap(260); gate.classList.add('off'); blank(); goBack() }
+$('leave').onclick = leaveGate;
 $('post').onclick = openLetter; $('post').onpointerenter = () => { if (!calm.matches) run(700, t => { post.nod = sin(t * PI) }, straight) }; $('fold').onclick = foldLetter;
 sheet.addEventListener('scroll', () => { if (prose.className === 'on') whole(); more() }); sheet.addEventListener('pointerdown', () => { if (prose.className === 'on') whole() });
 sheet.addEventListener('click', e => { if (sheet.classList.contains('more') && e.clientY > sheet.getBoundingClientRect().bottom - 48) sheet.scrollBy({ top: sheet.clientHeight - 130, behavior: calm.matches ? 'auto' : 'smooth' }) });      /* a tap on the arrow turns to the next part */
@@ -693,7 +771,7 @@ function told() {      /* where the gift is now, in one line */
 /* a moment after the gift has arrived, the same line hints at the tree, so that the letter is there to be found; much later it says so outright */
 let clues = 0;
 function clue() {
-  const n = ++clues, over = () => n !== clues || post.seen || mode !== 'sky'; if (!LETTER || post.seen || state !== 'gone' || mode !== 'sky') return;
+  const n = ++clues, over = () => n !== clues || !hid() || mode !== 'sky'; if (!hid() || state !== 'gone' || mode !== 'sky') return;
   for (const [ms, text] of [[4200, '트리에 뭔가 걸려 있어요'], [17000, '트리에 걸린 편지를 눌러 보세요']]) setTimeout(() => {
     if (over()) return; $('sent').classList.add('turn'); setTimeout(() => { if (!over()) { $('sent').textContent = text; seat() } $('sent').classList.remove('turn') }, 350);
   }, ms);
@@ -752,7 +830,7 @@ let news = false;      /* true once a gift was sent from the lake, so that the l
 function lay() {
   const n = gifts.length, late = line.length && state === 'lost', old = gifts.some(x => x.gift && !x.out && !x.go); $('look').hidden = !(owner ? n : late || old); $('look').textContent = owner ? '별 열어 보기' : late ? '다시 보내기' : '적은 선물 보내기';
   $('lead').textContent = owner && n ? '별 ' + n + '개가 떠 있어요' : wishes ? '상자를 열면 별을 하나 더 띄울 수 있어요' : '상자를 열고 받고 싶은 선물을 적어 주세요';
-  $('lock').textContent = late ? '아직 전하지 못한 별이 있어요. 인터넷이 돌아오면 다시 보낼게요.' : news && state === 'going' ? '보낸 사람에게 전하는 중이에요' : news && state === 'gone' ? '이 페이지를 보낸 사람에게 전했어요' : LETTER && !post.seen && wishes ? '트리에 뭔가 걸려 있어요' : Sound ? (matchMedia('(pointer: coarse)').matches ? '휴대폰 ' : '') + '소리를 켜면 오르골도 울려요' : '';
+  $('lock').textContent = late ? '아직 전하지 못한 별이 있어요. 인터넷이 돌아오면 다시 보낼게요.' : news && state === 'going' ? '보낸 사람에게 전하는 중이에요' : news && state === 'gone' ? '이 페이지를 보낸 사람에게 전했어요' : hid() && wishes ? '트리에 뭔가 걸려 있어요' : Sound ? (matchMedia('(pointer: coarse)').matches ? '휴대폰 ' : '') + '소리를 켜면 오르골도 울려요' : '';
 }
 const fold = () => run(700, t => { grow = min(grow, 1 - t) }).then(() => run(900, t => { form = min(form, 1 - t) }));
 async function stand() { if (form > 0 || !wishes) return; route(seats[0]); await run(2000, t => { form = max(form, t) }, straight); await run(2600, t => { grow = max(grow, t) }); if (grow >= 1 && mode !== 'show') hang() }
@@ -796,7 +874,7 @@ sky.addEventListener('pointerup', e => {
 
 /* ---------- begin ---------- */
 const to = document.documentElement.dataset.to; if (to) { $('to').textContent = to + '에게'; $('to').hidden = false }
-new ResizeObserver(() => { fit(); stale = true; if (mode === 'letter') { measure(); whole() } }).observe(main); calm.addEventListener('change', () => { stale = true }); fit(); lay(); requestAnimationFrame(tick);
+new ResizeObserver(() => { fit(); stale = true; if (mode === 'letter') { measure(); whole() } if (mode === 'gate') seatGate() }).observe(main); calm.addEventListener('change', () => { stale = true }); fit(); lay(); requestAnimationFrame(tick);
 run(2200, t => { birth = t }, straight); const penned = (text, ms) => Promise.race([document.fonts.load('80px "Nanum Pen Script"', text), new Promise(r => setTimeout(r, ms))]).catch(() => 0);
 penned('Merry Christmas', 9000).then(() => { inked = true; makeTitle(); run(2400, t => { ink = t }, straight).then(() => $('to').classList.add('on')) });
 }
