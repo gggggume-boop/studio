@@ -642,9 +642,9 @@ addEventListener('online', () => { if (line.length) deliver() });
 const KEY = '4b80baec-b9ee-4522-9cec-b50a5d3ba321';      /* names the mailbox, opens nothing: with it one can only write to it */
 async function mail(x) {
   const who = document.documentElement.dataset.to, say = { access_key: KEY, subject: (who ? who + '의 ' : '') + '크리스마스 선물: ' + x.gift, from_name: who || 'Merry Christmas', message: '받고 싶은 선물: ' + x.gift };
-  for (const wait of [1500, 4000, 0]) {      /* a short gap in the signal mends itself while the star is still climbing */
+  for (const wait of [1500, 4000, 0]) {      /* a short gap in the signal mends itself while the star is still climbing. The first try also survives the page being closed; the others do without, for browsers that stumble over it */
     let last = null; const f = new FormData(); for (const k in say) f.append(k, say[k]);
-    try { const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: f, headers: { Accept: 'application/json' }, keepalive: true }), j = await r.json().catch(() => ({})); if (r.ok && j.success !== false) return; last = r.status } catch (e) {}
+    try { const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: f, headers: { Accept: 'application/json' }, keepalive: wait === 1500 }), j = await r.json().catch(() => ({})); if (r.ok && j.success !== false) return; last = r.status } catch (e) {}
     if (!wait || last && last < 500 && last !== 429) throw new Error('not taken'); await new Promise(r => setTimeout(r, wait));
   }
 }
