@@ -80,6 +80,26 @@ background:var(--mark) 0 100%/18px 18px no-repeat,var(--mark) 100% 100%/18px 18p
 #sent{font-size:25px;color:var(--soft);text-wrap:balance}
 #next{margin-top:14px;transition:opacity .6s}
 #next.off{opacity:0;visibility:hidden}
+#sent{transition:opacity .35s}
+#sent.turn{opacity:0}
+
+/* the sheet: four stars joined by thin lines, ruled like letter paper */
+#mailroom{display:grid;place-content:center;justify-items:center;gap:24px;padding:64px 0 16px;transition:none}
+.wide #mailroom{padding:26px 0 14px;gap:20px}
+#paper{position:relative;width:min(100vw - 48px,520px);border:1px solid rgba(255,230,214,.62);background:radial-gradient(120% 70% at 50% 0,rgba(255,160,140,.17),transparent 70%),#181f42;box-shadow:0 0 70px rgba(255,170,150,.2)}
+#paper::before{content:'';position:absolute;inset:-9.5px;pointer-events:none;background:var(--mark) 0 0,var(--mark) 100% 0,var(--mark) 0 100%,var(--mark) 100% 100%;background-size:18px 18px;background-repeat:no-repeat}
+#paper::after{content:'';position:absolute;left:50%;top:-20px;width:38px;height:38px;translate:-50% 0;pointer-events:none;opacity:0;transition:opacity .5s;filter:drop-shadow(0 0 7px rgba(255,146,126,.95));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l3.700 9.100 9.800.700-7.500 6.300 2.400 9.500L16 23.400l-8.400 5.200 2.400-9.500-7.500-6.300 9.800-.700z' fill='%233b334f' stroke='%23ffd9cc' stroke-width='1.100' stroke-linejoin='round'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='16' cy='3' r='1.500'/%3E%3Ccircle cx='29.500' cy='12.800' r='1.500'/%3E%3Ccircle cx='24.400' cy='28.600' r='1.500'/%3E%3Ccircle cx='7.600' cy='28.600' r='1.500'/%3E%3Ccircle cx='2.500' cy='12.800' r='1.500'/%3E%3Ccircle cx='16' cy='17' r='1.800'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+#mailroom.full #paper::after{opacity:1}
+#letter{--t:0px;--b:0px;-webkit-mask-image:linear-gradient(transparent calc(var(--t)*.4),#000 var(--t),#000 calc(100% - var(--b)),transparent);mask-image:linear-gradient(transparent calc(var(--t)*.4),#000 var(--t),#000 calc(100% - var(--b)),transparent);max-height:calc(var(--h) - 156px);padding:24px 24px 26px;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;outline:0;text-align:left;pointer-events:auto;scrollbar-width:thin;scrollbar-color:rgba(255,220,205,.4) transparent}
+#letter.up{--t:46px}
+#letter.more{--b:56px}
+#lines{min-height:7.5em;font-size:clamp(26px,7.1vw,33px);line-height:1.5;white-space:pre-line;background:linear-gradient(transparent calc(100% - 1px),rgba(255,226,212,.2) 0) 0 -.18em/100% 1.5em}
+.ln{display:block;width:fit-content;max-width:100%;clip-path:inset(-20% 104% -20% -6%)}
+#lines.on .ln{clip-path:inset(-20% -6% -20% -6%)}
+#lines.done .ln{clip-path:none;transition:none!important}
+.wide #letter{max-height:calc(var(--h) - 112px)}
+#fold{opacity:0;transition:opacity .5s,background .2s,border-color .2s}
+#mailroom.full #fold{opacity:1}
 #turns{gap:2px 6px;color:var(--soft);font-size:25px}
 
 .wide #low{left:var(--x);right:auto;top:var(--y);bottom:auto;padding:0;max-width:calc(var(--cut) - var(--x));justify-items:start;text-align:left;align-content:start}
@@ -127,6 +147,11 @@ background:var(--mark) 0 100%/18px 18px no-repeat,var(--mark) 100% 100%/18px 18p
       <div id="next" class="row off"><button id="retry" class="btn" type="button" hidden>다시 보내기</button><button id="copy" class="bare" type="button" hidden>선물 복사하기</button><div class="row"><button id="again" class="btn" type="button">하나 더 적기</button><button id="toss" class="bare" type="button" hidden>지우기</button><button id="down" class="bare" type="button">내려가기</button></div></div>
     </div>
   </section>
+  <section id="mailroom" class="off" role="dialog" aria-modal="true" aria-label="편지">
+    <div id="paper"><div id="letter" tabindex="0"><p id="lines"></p></div></div>
+    <button id="fold" class="btn" type="button">편지 접기</button>
+  </section>
+  <button id="post" class="box" type="button" aria-label="트리에 걸린 편지 열기" hidden></button>
   <button id="tone" class="bare" type="button" aria-pressed="true" aria-label="오르골 소리"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="tune"><path d="M11 23V9.500L24 6.500V20"/><circle cx="8.600" cy="23.200" r="2.900"/><circle cx="21.600" cy="20.200" r="2.900"/><circle cx="11" cy="9.500" r="1.300"/><circle cx="24" cy="6.500" r="1.300"/></g><path class="cut" d="M5 5L27 27"/></svg></button>
 </main>
 <div role="status"><div id="strip" hidden><span id="say"></span><button id="back" class="btn" type="button">되돌리기</button></div></div>
@@ -195,7 +220,8 @@ for (const [r, y, n] of [[.1, .785, 5], [.162, .658, 7], [.222, .52, 9], [.278, 
 { const ring = y => [0, 1, 2, 3].map(i => put('star', i * PI / 2 + .5, .034, y, 9, 'gold', .75)), up = ring(.075), low = ring(-.03); up.forEach((p, i) => joins.push([nextTo(p, roof), p], [p, low[i]], [low[i], low[(i + 1) % 4]])) }
 const hull = y => .398 * (1 - y) + .014;
 for (let y = .085, a = .6; y < .9;) { put('bulb', a, hull(y) * .97, y, 13.5 + rnd() * 3, 'gold', 1); const step = .046 / max(.05, hull(y)); a += step; y += step / TAU * .2 }
-tips.forEach((h, i) => { if (i % 3 === 1) { const p = tree[h]; joins.push([h, put('orb', p.a, p.r * .985, p.y - .036, 19 + rnd() * 5, i % 2 ? 'gold' : 'white', 1)]) } });
+const taken = new Set();      /* boughs that already carry an ornament */
+tips.forEach((h, i) => { if (i % 3 === 1) { const p = tree[h]; taken.add(p); joins.push([h, put('orb', p.a, p.r * .985, p.y - .036, 19 + rnd() * 5, i % 2 ? 'gold' : 'white', 1)]) } });
 const far3 = (p, q) => hypot(cos(p.a) * p.r - cos(q.a) * q.r, p.y - q.y, sin(p.a) * p.r - sin(q.a) * q.r);
 const lines = joins.map(([a, b]) => ({ a: tree[a], b: tree[b], d: far3(tree[a], tree[b]), l: 1 }));
 /* the light starts at one star and runs along the joins; what is not joined catches it as it passes */
@@ -222,6 +248,8 @@ const BOXES = [{ x: -.41, z: .12, w: .108, h: .78, yaw: .55, c: 'mint' }, { x: -
 /* ---------- where everything stands ---------- */
 let skyline = new Float32Array(1), W = 0, H = 0, D = 1, tall = true, S = 1, cx = 0, base = 0, shore = 0, dust, land, title = null, twinkles = [], formX = 0, formY = 0;
 let ink = 0, form = 0, grow = 0, home = 1, cam = 0, lean = 0, dim = 0, birth = 0, spin = 0, twist = .15, glow = 0, chosen = 2, T = 0, wishes = 0, picked = -1, tilt = 0, lite = 0, comet = null, sparks = [], bits = [], rings = [], meteors = [], act = 0, pose = 0, beat = 1, flash = 0, core = [0, 0], step = .016;
+const LETTER = ('' || (/[?&]letter\b/.test(location.search) ? '정아에게\n\n여기에 편지가 들어가요.\n보내 주는 글이 이 자리에\n손글씨로 한 줄씩 적혀요.\n\n메리 크리스마스!' : '')).trim();
+const post = { star: null, on: 0, lift: 0, flap: 0, pull: 0, sink: 0, read: 0, nod: 0, seen: false, bare: false, X: 0, Y: 0, W: 0, sheet: [0, 0, 1, 1] };
 const spotOf = () => {
   const top = max(34, H * .062), low = max(H * .55, min(H * .7, H - 212 - clamp(W * .13, 46, 78)) - 8), s = tall ? min(W * 1.03, (low - top) / 1.035) : min(H * .8, W * .56);
   return { x: cx, y: mix(tall ? top + (low - top - s * 1.035) * .6 + s : H * .5 + s * .49, base, home), s: mix(s, S, home) };
@@ -262,7 +290,7 @@ function makeTitle() {
   if (inked) (tall ? [['Merry Christmas', cx, y0]] : [['Merry', 0, y0], ['Christmas', 0, y0 + px * .72]]).forEach(([t, x, y]) => { const l = lettering(t, px, max(4.4, px * .052)), from = all.length; l.beads.forEach(([a, b]) => all.push([(tall ? x : x0 + l.w / 2) + a, y + b])); l.links.forEach(([a, b]) => links.push([a + from, b + from])) });
   title = { px, links, beads: all.map(([x, y]) => ({ x, y, d: span(x, tall ? 0 : x0, tall ? W : x0 + px * 2.6) * .7 + rnd() * .3, w: 5 + px * .032 + rnd() * 2, ph: rnd() * TAU, fx: rnd() * W, fy: rnd() * H * .6 })) };
   const to = $('to').style, big = tall ? clamp(px * .44, 34, 60) : clamp(px * .36, 34, 66), up = max(8, y0 - px * .5 - big * 1.06 - (tall ? 0 : 6)); to.fontSize = big + 'px'; to.left = tall ? '50%' : x0 + 8 + 'px'; to.translate = tall ? '-50%' : 'none'; to.top = up + 'px'; const wide = $('to').offsetWidth, left = tall ? (W - wide) / 2 : x0 + 8; zone = wide ? [left - 14, up - 12, left + wide + 14, up + big * 1.1 + 10] : [0, 0, 0, 0];
-  main.classList.toggle('wide', !tall); main.style.setProperty('--x', x0 + 8 + 'px'); main.style.setProperty('--y', (tall ? H * .36 : y0 + px * 1.32) + 'px'); main.style.setProperty('--cut', cx - S * .46 + 'px'); seat();
+  main.classList.toggle('wide', !tall); main.style.setProperty('--h', H + 'px'); main.style.setProperty('--x', x0 + 8 + 'px'); main.style.setProperty('--y', (tall ? H * .36 : y0 + px * 1.32) + 'px'); main.style.setProperty('--cut', cx - S * .46 + 'px'); seat();
 }
 const mouth = b => b.Y - b.W * b.h;
 function placeBoxes() {
@@ -331,6 +359,28 @@ function drawTree(at) {
     const c = []; for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5; c.push([p.X + cos(a) * r * (i % 2 ? .45 : 1), p.Y + sin(a) * r * (i % 2 ? .45 : 1)]) } g.globalAlpha = .85 * on * lit; g.strokeStyle = '#ffd9cc'; g.lineWidth = 1.1; g.beginPath(); c.forEach(q => g.lineTo(...q)); g.closePath(); g.stroke();
     c.forEach((q, i) => lamp(i % 2 ? 'coral' : 'white', q[0], q[1], (i % 2 ? 8 : 13) * size, on * lit)); lamp('white', p.X, p.Y, 24 * size, on * lit * tw); if (floor) { g.globalAlpha = .3 * floor * lit; g.drawImage(HAZE.coral, p.X - s * .04, b + s * .4, s * .08, s * .2) } }
 }
+/* the letter: an envelope of a few stars that hangs from a bough, shut by a small heart. lift: on its way to the front, flap: open, pull: how far the sheet is out */
+function drawPost(at) {
+  if (post.read > 0) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = .7 * post.read; g.fillStyle = '#050a19'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter' }
+  if (!post.star || post.on <= 0) return; const p = post.star, e = soft(post.lift), k = FAR / (FAR - p.Z), hung = max(28, at.s * .085) * k * mix(.4, 1, out(post.on)) * (1 + .16 * post.nod), sway = ((calm.matches ? 0 : .07 * sin(T * 1.05)) - clamp(twist * .35, -.3, .3)) * (1 - e), drop = at.s * .03 + hung * .33;
+  const w = mix(hung, min(W * .6, H * .5, 320), e), x = mix(p.X - sin(sway) * drop, W / 2, e), y = mix(p.Y + cos(sway) * drop, H * .54, e) - sin(e * PI) * H * .05 + post.sink * H * .14, ca = cos(sway), sa = sin(sway), P = (u, v) => [x + (u * ca - v * sa) * w, y + (u * sa + v * ca) * w];
+  const lit = post.on * (1 - post.sink) * mix((1 - .6 * dim) * mix(.4, 1, span(p.Z, -.12, .08)), 1, e), call = post.seen ? 0 : Math.pow(max(0, sin(T * 1.7)), 6) * (1 - e), size = clamp(w / 60, .7, 1.7); post.X = x; post.Y = y; post.W = w; post.sheet = [x, y - w * .61, w * .86, w * .58];
+  const paint = (c, q) => { g.globalCompositeOperation = 'source-over'; g.globalAlpha = post.on * (1 - post.sink); g.fillStyle = c; g.beginPath(); q.forEach(v => g.lineTo(...v)); g.closePath(); g.fill(); g.globalCompositeOperation = 'lighter' }, edge = (a, ...q) => { g.globalAlpha = clamp(a * lit, 0, 1); g.beginPath(); q.forEach((v, i) => i ? g.lineTo(...v) : g.moveTo(...v)); g.stroke() };
+  const A = P(-.5, -.33), B = P(.5, -.33), C = P(.5, .33), E = P(-.5, .33), M = P(0, .05), turn = cos(post.flap * PI), F = P(0, -.33 + .43 * turn), top = () => { paint(turn < 0 ? '#2c2a50' : '#262750', [A, F, B]); edge(.95, A, F, B); lamp(turn < 0 ? 'white' : 'coral', ...F, 13 * size, lit * (turn < 0 ? 1 : .4)) };
+  if (e < .4) { g.strokeStyle = '#ffe3c4'; g.lineWidth = .9 * size; edge(.7 * (1 - e * 2.5), [p.X, p.Y], P(0, -.33)) }
+  haze('gold', x, y, w * (2.3 + call * .9), (.34 + call * .5) * lit); g.strokeStyle = '#ffe6d2'; g.lineWidth = mix(1, 1.3, e); g.lineJoin = 'round'; paint('#141c3e', [A, B, C, E]); if (post.flap > 0) haze('coral', ...P(0, -.3), w * 1.5, .75 * post.flap * lit);
+  if (turn < 0) top();
+  if (post.pull > 0 && !post.bare) {      /* the sheet, in the colours of the one that is read later */
+    const b = mix(.27, -.32, post.pull), a = b - .58, q = [P(-.43, a), P(.43, a), P(.43, b), P(-.43, b)]; paint(fade(g.createLinearGradient(...q[0], ...q[3]), [[0, '#40364f'], [.7, '#1c2349'], [1, '#181f42']]), q); edge(.7, ...q, q[0]);
+    g.lineWidth = .8; for (let i = 1; i < 5; i++) edge(.3, P(-.36, a + i * .115), P(.36, a + i * .115)); g.lineWidth = 1.3; q.forEach(v => { haze('coral', ...v, 26, .6 * lit); lamp('white', ...v, 14 * size, lit) })
+  }
+  paint('#1a2246', [A, M, B, C, E]); edge(.95, A, E, C, B); edge(.4, E, M, C); if (turn < 0) edge(.95, A, M, B); else { edge(.95, A, B); top() }
+  if (turn > .1) {      /* the seal: a small heart, brighter now and then until the letter has been read */
+    const [hx, hy] = P(0, .06 * turn), r = w * mix(.32, .23, e); haze('coral', hx, hy, w * (.9 + call * .5), (.7 + call * .5) * lit * turn); g.globalCompositeOperation = 'source-over'; g.globalAlpha = clamp(lit * turn, 0, 1); g.fillStyle = '#ff9a88'; g.beginPath(); for (let i = 0; i < 40; i++) { const [u, v] = heartAt(i / 40); g.lineTo(hx + (u * ca + v * sa) * r, hy + (u * sa - v * ca) * r) } g.closePath(); g.fill(); g.globalCompositeOperation = 'lighter';
+    haze('white', hx - r * .12, hy - r * .16, r * 1.1, .5 * lit * turn); if (call > .02) stamp(ray, hx, hy, w * 1.5, call * lit)
+  }
+  [A, B, C, E].forEach((v, i) => { lamp('white', ...v, 14 * size, lit); if (e) stamp(ray, ...v, w * (i % 2 ? .3 : .22), .6 * e * lit) });
+}
 const wrap = p => { const s = [...p].sort((a, b) => a[0] - b[0] || a[1] - b[1]), half = q => q.reduce((h, c) => { while (h.length > 1 && (h[h.length - 1][0] - h[h.length - 2][0]) * (c[1] - h[h.length - 2][1]) - (h[h.length - 1][1] - h[h.length - 2][1]) * (c[0] - h[h.length - 2][0]) <= 0) h.pop(); h.push(c); return h }, []); return half(s).slice(0, -1).concat(half(s.reverse()).slice(0, -1)) };
 function drawBox(b, gx, gy) {
   const e = soft(span(birth, .3, .9)); if (!e) return; const lit = e * (1 - .8 * dim * (1 - b.open)), o = b.open + b.hop, w = b.W, ca = cos(b.yaw), sa = sin(b.yaw), x0 = b.X + gx, y0 = b.Y + gy, size = clamp(w / 58, .7, 1.4);
@@ -384,11 +434,12 @@ function draw() {
     if (m.t < 0) continue; const x = m.x - m.go * m.t * .87, y = m.y + m.go * m.t * .5, l = m.go * .42 * min(1, m.t * 3), a = Math.pow(sin(m.t * PI), .7) * (1 - .8 * dim); if (!clearSky(x, y)) continue;
     g.globalAlpha = a; g.lineWidth = 1.7; g.lineCap = 'round'; g.strokeStyle = fade(g.createLinearGradient(x + l * .87, y - l * .5, x, y), [[0, 'rgba(170,200,255,0)'], [.7, 'rgba(214,228,255,.4)'], [1, '#fff']]); g.beginPath(); g.moveTo(x + l * .87, y - l * .5); g.lineTo(x, y); g.stroke(); lamp('white', x, y, 17, a);
   }
+  const rear = post.star && post.star.Z < -.03 && !post.lift; if (rear) drawPost(at);      /* turned away, the letter hangs behind the tree */
   if (form > 0 || pose > 0) drawTree(at); else drawStray(clearSky);
   if (flash > 0) { haze('white', core[0], core[1], S * 1.6, flash); haze('gold', core[0], core[1], S * (4.4 - flash), flash * .7); haze('coral', core[0], core[1], S * 2.6, flash * .6); stamp(ray, core[0], core[1], S * 1.5, flash) }
   if (dim) { const r = min(W * .75, 460); g.globalCompositeOperation = 'source-over'; g.globalAlpha = dim; g.save(); g.translate(formX, formY); g.scale(1, .62); g.fillStyle = fade(g.createRadialGradient(0, 0, 0, 0, 0, r), [[0, 'rgba(6,12,30,.8)'], [.5, 'rgba(6,12,30,.52)'], [1, 'rgba(6,12,30,0)']]); g.fillRect(-r, -r, r * 2, r * 2); g.restore(); g.globalCompositeOperation = 'lighter' }
   if (lake) { const row = () => [0, 4, 1, 3, 2].forEach(i => drawBox(BOXES[i], gx, gy)); BOXES.some(b => b.open || b.hop) ? row() : keep('boxes', [view, birth].join(), min(...BOXES.map(b => b.Y - b.W * (b.h + 2.4))) + gy, max(...BOXES.map(b => b.Y + b.W * 1.6)) + gy, row, true); g.globalCompositeOperation = 'lighter' }
-  drawTitle(gx, gy);
+  drawTitle(gx, gy); if (!rear) drawPost(at);
   for (const p of rings) stamp(halo, p.x, p.y, out(p.t) * p.r * 2.3, Math.pow(1 - p.t, 1.8) * .55);
   for (const p of sparks) lamp(p.c, p.x, p.y, p.w * (1 - p.t * .6), (1 - p.t) * p.a);
   for (const p of bits) lamp(p.c, p.x, p.y, p.w, p.a);
@@ -401,10 +452,11 @@ const acts = new Set(); let then = 0, stale = true, hand = null, face = null, pa
 const run = (ms, f, ease = soft) => new Promise(done => { acts.add({ t: 0, ms: calm.matches ? 0 : ms, f, ease, done }) });
 const straight = t => t, nap = ms => run(ms, () => {});
 function tick(now) {
-  requestAnimationFrame(tick); const dt = clamp((now - then) / 1000, 0, .1), was = cam; then = now; step = dt; if (!W || calm.matches && !acts.size && !stale) return; stale = false;
+  requestAnimationFrame(tick); follower(); const dt = clamp((now - then) / 1000, 0, .1), was = cam; then = now; step = dt; if (!W || calm.matches && !acts.size && !stale) return; stale = false;
   for (const a of [...acts]) { a.t = a.ms ? min(1, a.t + dt * 1000 / a.ms) : 1; a.f(a.ease(a.t), dt); if (a.t >= 1) { acts.delete(a); a.done() } }
   if (!calm.matches) T += dt; pace += (dt - pace) * .04; if (pace > .03 && T > 4 && lite < 2 && (!lite || !acts.size && mode === 'ground')) { pace = .016; if (++lite > 1) fit(true) }      /* a slow phone gets fewer and coarser points */
-  if (face !== null) { const d = ((face - spin) % TAU + TAU * 1.5) % TAU - PI; spin += calm.matches ? d : d * min(1, dt * 3.2) } else if (!hand && !calm.matches) { spin += twist * dt; twist += (.15 - twist) * min(1, dt * 1.2) }
+  if (face !== null) { const d = ((face - spin) % TAU + TAU * 1.5) % TAU - PI; spin += calm.matches ? d : d * min(1, dt * 3.2) } else if (!hand && !calm.matches) {      /* the tree turns slowly; with a letter on it, it only sways, so that the letter stays in front */
+    const want = post.star && mode !== 'show' ? clamp((((PI / 2 - .34 + .4 * sin(T * .3) - post.star.a - spin) % TAU + TAU * 1.5) % TAU - PI) * .55, -.7, .7) : .15; spin += twist * dt; twist += (want - twist) * min(1, dt * 1.2) }
   tilt = dt ? abs(cam - was) / dt : 0;
   if (comet && comet.trail && !calm.matches) { const still = comet.trail === 'ribbon', from = comet.was || [comet.x, comet.y]; for (let i = 0; i < 4; i++) { const k = i / 4; sparks.push({ x: mix(comet.x, from[0], k) + bell() * 5, y: mix(comet.y, from[1], k) + bell() * 5, vx: bell() * (still ? 14 : 26), vy: still ? 4 + bell() * 14 : 40 + tilt * H * .55 + rnd() * 60, w: 6 + rnd() * 9, c: rnd() < (still ? .3 : .55) ? 'coral' : rnd() < .7 ? 'gold' : 'white', a: .9, t: 0, life: (still ? 1 : .7) + rnd() * .9 }) } } if (comet) comet.was = [comet.x, comet.y];
   sparks = sparks.filter(p => (p.t += dt / p.life) < 1); for (const p of sparks) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .985 }
@@ -490,7 +542,56 @@ const settle = ms => { const b = BOXES[chosen], from = [b.open, lean, dim]; retu
 async function shut() {
   if (mode !== 'write') return; mode = 'busy'; $('write').classList.add('gone'); field.blur(); await settle(520); mode = 'ground'; main.classList.remove('writing'); $('boxes').children[chosen].focus({ preventScroll: true });
 }
-$('shut').onclick = shut; addEventListener('keydown', e => { if (e.key === 'Escape') mode === 'write' ? shut() : mode === 'sky' && comeDown() });
+$('shut').onclick = shut; addEventListener('keydown', e => { if (e.key === 'Escape') mode === 'write' ? shut() : mode === 'letter' ? foldLetter() : mode === 'sky' && comeDown() });
+
+/* ---------- the letter on the tree ---------- */
+const room = $('mailroom'), paper = $('paper'), sheet = $('letter'), prose = $('lines'), print = String([...LETTER].reduce((h, c) => h * 31 + c.codePointAt(0) | 0, 7)); let back = 'ground', ends = 0, spot = '';
+try { post.seen = localStorage.getItem('merry-christmas-letter') === print } catch (e) {}      /* a changed letter counts as a new one */
+/* once the tree stands, the envelope is hung on a bough at the front, a little to the right */
+const hang = () => {
+  if (!LETTER || post.star && post.on) return; const q = PI / 2 - .5 - spin, off = p => abs(((p.a - q) % TAU + TAU * 1.5) % TAU - PI);
+  post.star = tips.map(i => tree[i]).filter(p => abs(p.y - .374) < .05 && !taken.has(p)).reduce((a, b) => off(b) < off(a) ? b : a); post.lift = post.flap = post.pull = post.sink = post.read = 0; penned(LETTER, 9000); chime([91, 96], .1, .1);
+  return run(1100, t => { post.on = t }).then(() => burst(post.X, post.Y, S * .12, 12));
+};
+const unhang = () => { const p = post.star, from = post.on; if (p) run(500, t => { post.on = from * (1 - t) }).then(() => { if (post.star === p) post.star = null }) };
+/* the envelope is only painted; a clear button follows it, wide enough for a finger however small the envelope is */
+function follower() {
+  const e = $('post'), near = !!post.star && post.on >= 1 && (mode === 'ground' || mode === 'sky'); if (e.hidden === near) e.hidden = !near; if (!near) return;
+  const w = max(56, post.W * 1.25), snap = v => round(v / 3) * 3, at = 'left:' + snap(post.X - w / 2) + 'px;top:' + snap(post.Y - w / 2) + 'px;width:' + round(w) + 'px;height:' + round(w) + 'px'; if (at !== spot) e.style.cssText = spot = at;
+}
+/* the sheet grows out of the small one the envelope held, and shrinks back into it */
+function grown(t) {
+  paper.style.transform = ''; if (t >= 1) return; const m = main.getBoundingClientRect(), r = paper.getBoundingClientRect(), [x, y, w, h] = post.sheet;
+  paper.style.transform = 'translate(' + (x + m.x - r.x - r.width / 2) * (1 - t) + 'px,' + (y + m.y - r.y - r.height / 2) * (1 - t) + 'px) scale(' + mix(w / r.width, 1, t) + ',' + mix(h / r.height, 1, t) + ')';
+}
+/* where the letter goes on above or below, it fades out */
+const more = () => { sheet.classList.toggle('more', sheet.scrollHeight - sheet.clientHeight - sheet.scrollTop > 8); sheet.classList.toggle('up', sheet.scrollTop > 6) }, whole = () => { clearTimeout(ends); prose.className = 'done'; more() };
+/* the words appear as if a pen were writing them: every line is uncovered from left to right, and a touch shows them all */
+function pen() {
+  prose.className = ''; prose.textContent = LETTER; if (calm.matches) return whole(); const rows = []; prose.textContent = '';
+  for (const row of LETTER.split('\n')) {      /* first see where the lines break on this screen */
+    if (!row.trim()) { rows.push([]); continue } const p = document.createElement('div'); let was = null; prose.append(p);
+    for (const w of row.trim().split(/\s+/)) { const s = document.createElement('span'); s.textContent = w; p.append(s, ' '); if (s.offsetTop !== was) { rows.push([]); was = s.offsetTop } rows[rows.length - 1].push(w) }
+  }
+  const speed = min(52, 16000 / LETTER.length); let at = 100; prose.textContent = '';
+  for (const r of rows) { const text = r.join(' '), s = document.createElement('span'), ms = text ? max(260, text.length * speed) : 180; s.className = 'ln'; s.textContent = text || '\u00a0'; s.style.transition = 'clip-path ' + round(ms) + 'ms linear ' + round(at) + 'ms'; prose.append(s); at += ms + 60 }
+  void prose.offsetWidth; prose.className = 'on'; more(); ends = setTimeout(whole, at + 200);
+}
+async function openLetter() {
+  if (mode !== 'ground' && mode !== 'sky' || !post.star || post.on < 1) return; back = mode; mode = 'busy'; post.seen = true; try { localStorage.setItem('merry-christmas-letter', print) } catch (e) {}
+  wake(); chime([79, 84, 88, 91], .08, .16); if (!score.length) play(last = 0, 2.6); $(back === 'sky' ? 'above' : 'ground').classList.add('off'); run(800, t => { post.read = t }); await run(1000, t => { post.lift = t }, straight);
+  chime([88, 91, 96, 100], .05, .14); burst(W / 2, post.Y - post.W * .3, S * .3, 26, false); await run(460, t => { post.flap = t }); await run(620, t => { post.pull = t }, out); await penned(LETTER, 1500);
+  prose.className = ''; prose.textContent = LETTER; prose.style.color = 'transparent'; room.classList.remove('off'); sheet.scrollTop = 0; more(); grown(0); post.bare = true; run(560, t => { post.sink = t }); await run(560, grown);
+  prose.style.color = ''; room.classList.add('full'); pen(); mode = 'letter'; sheet.focus({ preventScroll: true });
+}
+async function foldLetter() {
+  if (mode !== 'letter') return; mode = 'busy'; whole(); room.classList.remove('full'); prose.style.color = 'transparent'; await run(420, t => grown(1 - t)); room.classList.add('off'); paper.style.transform = prose.style.color = ''; post.bare = false;
+  chime([91, 88, 84], .09, .1); run(300, t => { post.sink = 1 - t }); await run(380, t => { post.pull = 1 - t }); await run(320, t => { post.flap = 1 - t }); run(760, t => { post.read = 1 - t }); await run(900, t => { post.lift = 1 - t }, straight);
+  mode = back; $(back === 'sky' ? 'above' : 'ground').classList.remove('off'); back === 'ground' ? lay() : told(); follower(); $('post').focus({ preventScroll: true });
+}
+$('post').onclick = openLetter; $('post').onpointerenter = () => { if (!calm.matches) run(700, t => { post.nod = sin(t * PI) }, straight) }; $('fold').onclick = foldLetter;
+sheet.addEventListener('scroll', () => { if (prose.className === 'on') whole(); more() }); sheet.addEventListener('pointerdown', () => { if (prose.className === 'on') whole() });
+addEventListener('resize', () => { if (mode === 'letter') { prose.textContent = LETTER; whole() } });      /* a turned phone breaks the lines elsewhere */
 
 /* ---------- the letters become a star, the star climbs, the stars join into the tree ---------- */
 $('write').addEventListener('submit', async e => {
@@ -502,18 +603,18 @@ $('write').addEventListener('submit', async e => {
 });
 async function rise(text) {
   const box = main.getBoundingClientRect(), r = field.getBoundingClientRect(), px = parseFloat(getComputedStyle(field).fontSize), x0 = r.x - box.x + r.width / 2, y0 = r.y - box.y + r.height / 2, star = seats[min(wishes, seats.length - 1)], b = BOXES[chosen];
-  if (calm.matches) { $('write').classList.add('gone'); field.blur(); field.value = ''; fitInk(); b.open = lean = dim = home = 0; cam = form = grow = 1; route(star); if (star.seat) spin = PI / 2 - star.a; last = wishes % WAYS.length; add(); play(last, .1); stale = true; return }
+  if (calm.matches) { $('write').classList.add('gone'); field.blur(); field.value = ''; fitInk(); b.open = lean = dim = home = 0; cam = form = grow = 1; route(star); if (star.seat) spin = PI / 2 - star.a; last = wishes % WAYS.length; add(); play(last, .1); post.star = null; hang(); stale = true; return }
   let beads = lettering(text, px, 3.2).beads; while (beads.length > 460) beads = beads.filter((p, i) => i % 3); const wide = max(60, ...beads.map(p => abs(p[0])));
   bits = beads.map(([x, y]) => ({ c: rnd() < .35 ? 'white' : 'coral', x: x0 + x, y: y0 + y, r: hypot(x, y + 46), a0: Math.atan2(y + 46, x), w: 0, a: 0, k: 6 + rnd() * 4, d: clamp((x / wide + 1) / 2, 0, 1) * .3 + rnd() * .2, turn: 1.6 + rnd() * 1.4 }));
   $('write').classList.add('gone'); field.blur(); comet = { x: x0, y: y0 - 46, w: 0, a: 1, f: 0 };
   await run(480, t => bits.forEach(p => { p.a = t; p.w = p.k * mix(1.7, 1, t) })); let sung = 0;
   /* a tree that already stands lets go of its stars, so that they can gather around the new one */
-  const old = form > 0 ? run(900, t => { grow = 1 - t }).then(() => run(900, t => { form = 1 - t })) : null;
+  unhang(); const old = form > 0 ? run(900, t => { grow = 1 - t }).then(() => run(900, t => { form = 1 - t })) : null;
   await run(1500, t => { let got = 0; bits.forEach(p => { const u = span(t, p.d, p.d + .5), e = rush(u), q = p.a0 + p.turn * e, k = p.r * (1 + .16 * sin(min(1, u * 2.4) * PI)) * (1 - e); p.x = x0 + cos(q) * k; p.y = y0 - 46 + sin(q) * k; p.a = u < 1 ? 1 : 0; got += u >= 1 }); if (loud() && got / bits.length > sung / 9) strike([91, 96, 88, 98, 93, 100, 91, 96, 103][sung++ % 9], 0, .055 + rnd() * .03); comet.w = (S * .016 + 11) * Math.sqrt(got / bits.length) * 1.5; comet.f = max(0, comet.f - .06) }, straight);
   bits = []; comet.w = S * .016 + 11; burst(comet.x, comet.y, S * .2, 14); field.value = ''; fitInk();
   settle(900); await run(520, t => { comet.f = 1 - t; comet.y = y0 - 46 + sin(t * PI / 2) * 16 }); if (old) await old; home = 0; form = 0; grow = 0; pose = 0; route(star); face = star.seat ? PI / 2 - star.a : null;
   const way = wishes % WAYS.length; act = way; last = way; await WAYS[way](star);
-  comet = null; grow = form = beat = 1; act = pose = 0; face = null; run(1500, t => { glow = sin(t * PI) }, straight); [0, .45, 1.2].forEach(fall);      /* the wish is made: shooting stars */
+  comet = null; grow = form = beat = 1; act = pose = 0; face = null; run(1500, t => { glow = sin(t * PI) }, straight); [0, .45, 1.2].forEach(fall); nap(1700).then(hang);      /* the wish is made: shooting stars */
 }
 
 /* ---------- four ways up, one after the other ---------- */
@@ -564,8 +665,11 @@ const day = at => new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeri
 function told() {      /* where the gift is now, in one line */
   if (reading >= 0) return; const lost = state === 'lost';
   $('sent').textContent = { going: '보낸 사람에게 전하는 중이에요', gone: owner ? '나만 볼 수 있게 간직했어요' : '이 페이지를 보낸 사람에게 전했어요', lost: navigator.onLine === false ? '인터넷이 끊겼어요. 다시 연결되면 보낼게요.' : '아직 전하지 못했어요' }[state] || '';
-  $('retry').hidden = $('copy').hidden = !lost; $('again').hidden = lost; $('copy').textContent = sharing ? '메시지로 보내기' : '선물 복사하기'; seat();
+  $('retry').hidden = $('copy').hidden = !lost; $('again').hidden = lost; $('copy').textContent = sharing ? '메시지로 보내기' : '선물 복사하기'; seat(); clue();
 }
+/* a moment after the gift has arrived, the same line points to the letter */
+let clues = 0;
+function clue() { const n = ++clues; if (!LETTER || post.seen || state !== 'gone' || mode !== 'sky') return; nap(4200).then(() => { if (n !== clues || post.seen || mode !== 'sky') return; $('sent').classList.add('turn'); nap(350).then(() => { if (n === clues) $('sent').textContent = '트리에 걸린 편지도 열어 보세요'; $('sent').classList.remove('turn'); seat() }) }) }
 /* should the mail not go through, the words can still go into a message: the phone's own share sheet where the page may open it, otherwise the clipboard */
 const unsent = () => gifts.filter(x => x.gift && !x.out), wishText = () => '받고 싶은 선물: ' + (unsent().length ? unsent() : gifts.filter(x => x.gift)).map(x => x.gift).join(', ');
 const handed = () => { for (const x of gifts) x.out = true; line.length = 0; keepHere() };
@@ -620,10 +724,10 @@ let news = false;      /* true once a gift was sent from the lake, so that the l
 function lay() {
   const n = gifts.length, late = line.length && state === 'lost', old = gifts.some(x => x.gift && !x.out && !x.go); $('look').hidden = !(owner ? n : late || old); $('look').textContent = owner ? '별 열어 보기' : late ? '다시 보내기' : '적은 선물 보내기';
   $('lead').textContent = owner && n ? '별 ' + n + '개가 떠 있어요' : wishes ? '상자를 열면 별을 하나 더 띄울 수 있어요' : '상자를 열고 받고 싶은 선물을 적어 주세요';
-  $('lock').textContent = late ? '아직 전하지 못한 별이 있어요. 인터넷이 돌아오면 다시 보낼게요.' : news && state === 'going' ? '보낸 사람에게 전하는 중이에요' : news && state === 'gone' ? '이 페이지를 보낸 사람에게 전했어요' : Sound ? (matchMedia('(pointer: coarse)').matches ? '휴대폰 ' : '') + '소리를 켜면 오르골도 울려요' : '';
+  $('lock').textContent = late ? '아직 전하지 못한 별이 있어요. 인터넷이 돌아오면 다시 보낼게요.' : news && state === 'going' ? '보낸 사람에게 전하는 중이에요' : news && state === 'gone' ? '이 페이지를 보낸 사람에게 전했어요' : LETTER && !post.seen && wishes ? '트리에 편지가 하나 걸려 있어요' : Sound ? (matchMedia('(pointer: coarse)').matches ? '휴대폰 ' : '') + '소리를 켜면 오르골도 울려요' : '';
 }
 const fold = () => run(700, t => { grow = min(grow, 1 - t) }).then(() => run(900, t => { form = min(form, 1 - t) }));
-async function stand() { if (form > 0 || !wishes) return; route(seats[0]); await run(2000, t => { form = max(form, t) }, straight); await run(2600, t => { grow = max(grow, t) }) }
+async function stand() { if (form > 0 || !wishes) return; route(seats[0]); await run(2000, t => { form = max(form, t) }, straight); await run(2600, t => { grow = max(grow, t) }); if (grow >= 1 && mode !== 'show') hang() }
 function arrive(list) { gifts = [...list].sort((a, b) => a.at - b.at); if (mode === 'show') return; wishes = max(gifts.length, mode === 'sky' && reading < 0 ? wishes : 0); lay(); if (mode === 'ground' || mode === 'write') wishes ? stand() : form > 0 && fold(); if (reading >= 0) $('count').textContent = (reading + 1) + ' / ' + gifts.length }
 
 const within = (ms, p) => Promise.race([p, new Promise((r, no) => setTimeout(() => no(new Error('late')), ms))]);
@@ -658,7 +762,7 @@ sky.addEventListener('pointerdown', e => { if (mode === 'write') return shut(); 
 sky.addEventListener('pointermove', e => { if (!hand) return; const dx = e.clientX - hand.x, dt = max(8, e.timeStamp - hand.at) / 1000; spin -= dx * .0075; twist = clamp(-dx * .0075 / dt, -5, 5); hand = { ...hand, x: e.clientX, at: e.timeStamp }; if (abs(e.clientX - hand.x0) > 6) face = null; stale = true });
 sky.addEventListener('pointercancel', () => { hand = null });
 sky.addEventListener('pointerup', e => {
-  const tap = hand && hypot(e.clientX - hand.x0, e.clientY - hand.y0) < 6; hand = null; if (!tap || !owner || mode !== 'ground' && mode !== 'sky') return; const r = main.getBoundingClientRect(); let d = 34, at = -1;
+  const tap = hand && hypot(e.clientX - hand.x0, e.clientY - hand.y0) < 6; hand = null; if (tap && mode === 'letter') return foldLetter(); if (!tap || !owner || mode !== 'ground' && mode !== 'sky') return; const r = main.getBoundingClientRect(); let d = 34, at = -1;
   seats.slice(0, min(wishes, gifts.length)).forEach((p, i) => { const k = hypot(p.X + r.x - e.clientX, p.Y + r.y - e.clientY); if (k < d) { d = k; at = i } }); if (at >= 0) mode === 'sky' ? read(at) : lookAt(at);
 });
 
