@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ko" data-to="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Christmas</title>
+<meta name="description" content="상자를 열고 받고 싶은 선물을 적어 주세요">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Merry Christmas">
+<meta property="og:description" content="상자를 열고 받고 싶은 선물을 적어 주세요">
+<meta property="og:url" content="https://gggggume-boop.github.io/studio/">
+<meta property="og:image" content="https://gggggume-boop.github.io/studio/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="theme-color" content="#0b1a3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l4 9.6 10.4.8-8 6.7 2.5 10.1L16 23.700l-8.900 5.500 2.500-10.100-8-6.700 10.400-.8z' fill='%23ffd9cf' stroke='%23ff9c86' stroke-width='1.500' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
+<style>
+@font-face{font-family:penwait;src:local('Apple SD Gothic Neo'),local('Malgun Gothic'),local('Noto Sans CJK KR'),local('Noto Sans KR');size-adjust:68%}
+:root{color-scheme:dark;--soft:#b9c7e4;--coral:#ffb1a2;--mark:radial-gradient(circle,#fff 0 1.5px,rgba(255,176,158,.5) 2.4px,transparent 8.5px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#050a19;color:#f4f7ff;font:27px/1.2 'Nanum Pen Script',penwait,cursive;word-break:keep-all;overflow-wrap:anywhere;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+h1,h2,p{margin:0;font-weight:400}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--coral);outline-offset:6px}
+main{position:relative;height:100%;min-height:480px;overflow:hidden;isolation:isolate}
+#sky{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+section{position:absolute;inset:0;pointer-events:none;text-align:center;transition:opacity .6s}
+section :is(button,input,form){pointer-events:auto}
+section.off{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+section.off *{pointer-events:none}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* a button is four points of light joined by thin lines */
+.btn{position:relative;min-height:48px;padding:5px 22px 6px;border:1px solid rgba(255,255,255,.46);border-radius:0;background:rgba(9,18,42,.62);font-size:29px;line-height:1.05;cursor:pointer;transition:background .2s,border-color .2s}
+.btn::before{content:'';position:absolute;inset:-9.5px;pointer-events:none;background:var(--mark) 0 0,var(--mark) 100% 0,var(--mark) 0 100%,var(--mark) 100% 100%;background-size:18px 18px;background-repeat:no-repeat}
+.btn:hover{background:rgba(255,150,130,.2);border-color:var(--coral)}
+.btn:disabled{opacity:.5;cursor:default}
+.bare{min-width:44px;min-height:44px;padding:0 10px;border:0;background:none;color:var(--soft);font-size:26px;cursor:pointer}
+.bare:hover{color:#fff}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 28px}
+
+.box{position:absolute;padding:0;border:0;background:none;cursor:pointer}
+#to{position:absolute;font-size:32px;color:var(--coral)}
+#low{position:absolute;left:0;right:0;bottom:0;padding:0 18px 16px;display:grid;justify-items:center;gap:8px;transition:opacity .4s}
+#lead{font-size:clamp(23px,7.2vw,29px);text-wrap:balance}
+#look{margin:8px 0}
+#lock:empty{display:none}
+.lock{font-size:clamp(19px,5.8vw,23px);color:var(--soft);text-wrap:balance}
+.writing #low{opacity:0;visibility:hidden}
+
+#write{position:absolute;translate:-50% -32px;width:min(100% - 40px,560px);transition:opacity .45s,visibility 0s}
+#write.gone{opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+#gift{display:block;width:100%;height:64px;padding:0 6px;border:0;border-radius:0;outline:0;text-align:center;font-size:44px;line-height:64px;text-shadow:0 0 16px rgba(255,146,126,.85);caret-color:var(--coral);transition:color .4s,text-shadow .4s;
+background:var(--mark) 0 100%/18px 18px no-repeat,var(--mark) 100% 100%/18px 18px no-repeat,linear-gradient(90deg,rgba(255,177,162,.9),rgba(255,255,255,.55),rgba(255,177,162,.9)) 50% calc(100% - 8.5px)/calc(100% - 18px) 1px no-repeat}
+#gift::placeholder{color:#a9b8da;opacity:1;text-shadow:none}
+.gone #gift{color:transparent;text-shadow:none}
+#write .row{margin-top:20px}
+#oops{margin-top:12px;color:var(--coral)}
+#oops:empty,#sent:empty,#what:empty{display:none}
+
+#words{position:absolute;left:20px;right:20px;display:grid;justify-items:center;gap:4px}
+#name{outline:0;font-size:clamp(46px,13vw,78px);line-height:1;text-wrap:balance;text-shadow:0 0 22px rgba(255,146,126,.6);clip-path:inset(-20% 105% -20% -10%)}
+#name.long{font-size:clamp(34px,9vw,54px)}
+#name.on{clip-path:inset(-20% -10% -20% -10%);transition:clip-path 1.1s cubic-bezier(.4,0,.3,1)}
+#what{font-size:29px;color:var(--coral)}
+#sent{font-size:25px;color:var(--soft);text-wrap:balance}
+#next{margin-top:14px;transition:opacity .6s}
+#next.off{opacity:0;visibility:hidden}
+#turns{gap:2px 6px;color:var(--soft);font-size:25px}
+
+.wide #low{left:var(--x);right:auto;top:var(--y);bottom:auto;padding:0;max-width:calc(var(--cut) - var(--x));justify-items:start;text-align:left;align-content:start}
+.wide #low .btn{margin-left:9px}
+.wide #lead{font-size:clamp(29px,2.2vw,42px)}
+.wide .lock{font-size:clamp(23px,1.65vw,31px)}
+.wide #words{left:var(--x);right:auto;top:50%!important;translate:0 -50%;width:calc(var(--cut) - var(--x));justify-items:start;text-align:left}
+.wide #words .row{justify-content:flex-start}
+.wide #next{margin:18px 0 0 9px}
+
+#strip{position:fixed;left:50%;top:16px;translate:-50% 0;z-index:3;width:max-content;max-width:calc(100% - 28px);display:flex;gap:8px 18px;align-items:center;padding:11px 20px;border:1px solid rgba(255,255,255,.4);background:#0c1833;line-height:1.15;animation:rise .35s ease-out}
+#strip .btn{flex:none;min-height:44px;font-size:26px}
+@keyframes rise{from{opacity:0;transform:translateY(-16px)}}
+@media(max-height:680px){#low{padding-bottom:12px}#look{margin:2px 0}}
+@media(max-height:560px){.lock{display:none}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <section id="ground">
+    <p id="to" hidden></p>
+    <h1 lang="en">Merry Christmas</h1>
+    <div id="boxes"></div>
+    <form id="write" class="gone" novalidate>
+      <input id="gift" maxlength="40" autocomplete="off" enterkeyhint="send" aria-label="받고 싶은 선물" placeholder="받고 싶은 선물">
+      <div class="row"><button id="send" class="btn">하늘로 보내기</button><button id="shut" class="bare" type="button">닫기</button></div>
+      <p id="oops" role="alert"></p>
+    </form>
+    <div id="low">
+      <p id="lead"></p>
+      <button id="look" class="btn" type="button" hidden>별 열어 보기</button>
+      <p id="lock" class="lock"></p>
+    </div>
+  </section>
+  <section id="above" class="off">
+    <div id="words" aria-live="polite">
+      <h2 id="name" tabindex="-1"></h2>
+      <p id="what"></p>
+      <p id="sent"></p>
+      <div id="turns" class="row" hidden><button id="prev" class="bare" type="button">이전 별</button><span id="count"></span><button id="after" class="bare" type="button">다음 별</button></div>
+      <div id="next" class="row off"><button id="copy" class="btn" type="button" hidden>선물 복사하기</button><button id="retry" class="btn" type="button" hidden>다시 보내기</button><button id="again" class="btn" type="button">하나 더 적기</button><button id="toss" class="bare" type="button" hidden>지우기</button><button id="down" class="bare" type="button">내려가기</button></div>
+    </div>
+  </section>
+</main>
+<div role="status"><div id="strip" hidden><span id="say"></span><button id="back" class="btn" type="button">되돌리기</button></div></div>
+<script>
+/* ---------- light: stars over a winter lake, and the tree they join into ---------- */
+{
+const $ = id => document.getElementById(id), main = document.querySelector('main'), sky = $('sky'), screen = sky.getContext('2d', { alpha: false }); let g = screen;
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), TAU = Math.PI * 2, { cos, sin, hypot, min, max, round, abs, PI } = Math;
+const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => max(a, min(b, v)), span = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
+const soft = t => t * t * (3 - 2 * t), out = t => 1 - Math.pow(1 - t, 3), rush = t => t * t;
+let seed = 1;
+const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
+const bell = () => (rnd() + rnd() + rnd() + rnd() - 2) / 2;
+const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = max(1, Math.ceil(w)); c.height = max(1, Math.ceil(h)); return c };
+const fade = (q, stops) => { stops.forEach(([at, c]) => q.addColorStop(at, c)); return q };
+
+/* one small picture of a lamp per colour, stamped again and again */
+const HUE = { ice: '206,222,255', mint: '136,236,202', pine: '62,186,148', gold: '255,206,132', coral: '255,126,108', white: '255,244,236' }, LAMP = {}, HAZE = {};
+for (const k in HUE) {
+  const col = a => 'rgba(' + HUE[k] + ',' + a + ')', c = LAMP[k] = canvas(96, 96), q = c.getContext('2d'), z = HAZE[k] = canvas(256, 256), y = z.getContext('2d');
+  q.fillStyle = fade(q.createRadialGradient(48, 48, 0, 48, 48, 48), [[0, '#fff'], [.075, '#fff'], [.14, col(.88)], [.24, col(.3)], [.5, col(.08)], [1, col(0)]]); q.fillRect(0, 0, 96, 96);
+  y.fillStyle = fade(y.createRadialGradient(128, 128, 0, 128, 128, 128), [[0, col(.55)], [.2, col(.26)], [.5, col(.07)], [1, col(0)]]); y.fillRect(0, 0, 256, 256);
+}
+const ray = canvas(256, 256); { const q = ray.getContext('2d'); q.translate(128, 128); for (let i = 0; i < 4; i++) { q.rotate(PI / 2); q.fillStyle = fade(q.createLinearGradient(0, 0, 126, 0), [[0, 'rgba(255,246,236,.95)'], [.25, 'rgba(255,220,200,.35)'], [1, 'rgba(255,200,180,0)']]); q.beginPath(); q.moveTo(0, -2.6); q.lineTo(126, 0); q.lineTo(0, 2.6); q.fill() } }
+let veil = false;      /* while true, only the dark glass is painted, no light */
+const stamp = (c, x, y, w, a) => { if (a > .005 && !veil) { g.globalAlpha = a > 1 ? 1 : a; g.drawImage(c, x - w / 2, y - w / 2, w, w) } };
+const lamp = (k, x, y, w, a) => stamp(LAMP[k], x, y, w, a), haze = (k, x, y, w, a) => stamp(HAZE[k], x, y, w, a);
+
+/* ---------- handwriting as beads: the middle line of the pen strokes, each bead linked to the one before it ---------- */
+const PEN = 'px "Nanum Pen Script", penwait, cursive', inkWidth = (text, px) => { const q = canvas(4, 4).getContext('2d'); q.font = px + PEN; return q.measureText(text).width };
+function lettering(text, px, gap) {
+  let c = canvas(4, 4), q = c.getContext('2d'); q.font = px + PEN; const w = Math.ceil(q.measureText(text).width) + 20, h = Math.ceil(px * 1.35);
+  c = canvas(w, h); q = c.getContext('2d', { willReadFrequently: true }); q.font = px + PEN; q.textBaseline = 'middle'; q.fillText(text, 10, h / 2);
+  const d = q.getImageData(0, 0, w, h).data, on = new Uint8Array(w * h); for (let i = 0; i < on.length; i++) { const x = i % w; on[i] = d[i * 4 + 3] > 96 && x && x < w - 1 && i > w && i < on.length - w ? 1 : 0 }
+  for (let more = true, kill = []; more;) { more = false; for (let step = 0; step < 2; step++) { kill.length = 0;      /* thin every stroke down to one pixel */
+    for (let i = w + 1; i < on.length - w - 1; i++) { if (!on[i]) continue;
+      const a = on[i - w], b = on[i - w + 1], e = on[i + 1], f = on[i + w + 1], s = on[i + w], t = on[i + w - 1], u = on[i - 1], v = on[i - w - 1], n = a + b + e + f + s + t + u + v;
+      if (n < 2 || n > 6 || (!a && b) + (!b && e) + (!e && f) + (!f && s) + (!s && t) + (!t && u) + (!u && v) + (!v && a) !== 1) continue;
+      if (step ? a && e && u || a && s && u : a && e && s || e && s && u) continue; kill.push(i) }
+    for (const i of kill) on[i] = 0; if (kill.length) more = true } }
+  const own = new Int32Array(w * h).fill(-1), beads = [], links = [], tied = new Set(), near = i => [1, w, -1, -w, w + 1, w - 1, 1 - w, -w - 1].map(k => i + k).filter(j => on[j]);
+  const tie = (a, b) => { const k = min(a, b) + '-' + max(a, b); if (a >= 0 && b >= 0 && a !== b && !tied.has(k)) { tied.add(k); links.push([a, b]) } };
+  const drop = (i, from) => { const b = beads.push([i % w - w / 2, (i / w | 0) - h / 2]) - 1; tie(from, b); return b };
+  const ends = [], rest = []; for (let i = 0; i < on.length; i++) if (on[i]) (near(i).length === 1 ? ends : rest).push(i);
+  for (const s of ends.concat(rest)) { if (own[s] >= 0) continue; const todo = [[s, -1, 1e9]];
+    while (todo.length) { let [i, b, run] = todo.pop(); if (own[i] >= 0) continue; const by = near(i);
+      if (run >= gap || by.length === 1 && run > gap * .45) { b = drop(i, b); run = 0 } own[i] = b;
+      for (const j of by) own[j] < 0 ? todo.push([j, b, run + (abs(j - i) === 1 || abs(j - i) === w ? 1 : 1.41)]) : tie(b, own[j]) } }
+  return { beads, links, w, h };
+}
+
+/* ---------- the tree: six tiers of boughs under one star. a: angle, r: distance from the middle, y: height, t: when the light reaches it ---------- */
+const tree = [], joins = [], EYE = .4, FAR = 3.2; seed = 24;
+const put = (kind, a, r, y, w, c, l) => tree.push({ kind, a, r, y, w, c, l, t: Infinity, d: rnd(), ph: rnd() * TAU, sp: .6 + rnd() * 1.5, sx: rnd(), sy: rnd(), sw: 5 + Math.pow(rnd(), 2) * 8, X: 0, Y: 0, Z: 0, e: 0 }) - 1;
+const TOP = put('top', 0, 0, 1, 0, 'white', 1), tips = [], apart = (i, j) => abs(((tree[i].a - tree[j].a) % TAU + TAU * 1.5) % TAU - PI), nextTo = (i, list) => list.reduce((b, j) => apart(i, j) < apart(i, b) ? j : b);
+let roof = [TOP], high = 1, thin = 0;
+for (const [r, y, n] of [[.1, .785, 5], [.162, .658, 7], [.222, .52, 9], [.278, .374, 10], [.332, .222, 12], [.384, .06, 13]]) {
+  const hem = [], off = rnd(), dips = [], ring = [];
+  for (let i = 0; i < n; i++) hem.push(put('star', (i + off + bell() * .2) / n * TAU, r * (1 + bell() * .07), y + bell() * .014, 17 + Math.pow(rnd(), 2) * 13, 'ice', 1));
+  hem.forEach((h, i) => { const p = tree[h], q = tree[hem[(i + 1) % n]], end = i === n - 1 ? q.a + TAU : q.a, dip = put('star', (p.a + end) / 2, r * .85, y + .03 + bell() * .008, 11.5, 'mint', .9); joins.push([h, dip], [dip, hem[(i + 1) % n]]); dips.push(dip) });
+  for (const h of hem) joins.push([nextTo(h, roof), h]); tips.push(...hem);
+  for (let i = 0, a = rnd() * TAU, N = round(r * 560); i < N; i++) { const t = Math.pow(rnd(), 1.7); a += 2.39996; put('dust', a, mix(r * .98, thin, t) + bell() * .012, mix(y + .012, high, Math.pow(t, .9)) + bell() * .012, 6.5 + Math.pow(rnd(), 2) * 7, rnd() < .62 ? 'pine' : rnd() < .8 ? 'mint' : 'ice', .5 + rnd() * .5) }
+  thin = r * .46; high = y + .03; for (let i = 0, m = Math.ceil(n / 2); i < m; i++) { const p = put('star', (i + off) / m * TAU, thin, high, 9, 'mint', .7); joins.push([nextTo(p, dips), p]); ring.push(p) } roof = ring;
+}
+{ const ring = y => [0, 1, 2, 3].map(i => put('star', i * PI / 2 + .5, .034, y, 9, 'gold', .75)), up = ring(.075), low = ring(-.03); up.forEach((p, i) => joins.push([nextTo(p, roof), p], [p, low[i]], [low[i], low[(i + 1) % 4]])) }
+const hull = y => .398 * (1 - y) + .014;
+for (let y = .085, a = .6; y < .9;) { put('bulb', a, hull(y) * .97, y, 13.5 + rnd() * 3, 'gold', 1); const step = .046 / max(.05, hull(y)); a += step; y += step / TAU * .2 }
+tips.forEach((h, i) => { if (i % 3 === 1) { const p = tree[h]; joins.push([h, put('orb', p.a, p.r * .985, p.y - .036, 19 + rnd() * 5, i % 2 ? 'gold' : 'white', 1)]) } });
+const far3 = (p, q) => hypot(cos(p.a) * p.r - cos(q.a) * q.r, p.y - q.y, sin(p.a) * p.r - sin(q.a) * q.r);
+const lines = joins.map(([a, b]) => ({ a: tree[a], b: tree[b], d: far3(tree[a], tree[b]), l: 1 }));
+/* the light starts at one star and runs along the joins; what is not joined catches it as it passes */
+function route(from) {
+  tree.forEach(p => { p.t = Infinity }); from.t = 0; const left = new Set(lines.flatMap(e => [e.a, e.b]));
+  while (left.size) { let p = null; for (const q of left) if (!p || q.t < p.t) p = q; left.delete(p); for (const e of lines) { const q = e.a === p ? e.b : e.b === p ? e.a : null; if (q) q.t = min(q.t, p.t + e.d) } }
+  const reach = max(...lines.map(e => (e.a.t + e.b.t + e.d) / 2)), far = max(...tree.map(p => far3(p, from)));
+  tree.forEach(p => { p.t = p.t < Infinity ? p.t / reach : far3(p, from) / far * .9 + .08 }); lines.forEach(e => { e.l = max(.012, e.d / reach) });
+}
+/* the first gift is the star on top, the next ones hang on the branches */
+const seats = [tree[TOP], ...tree.filter(p => p.kind === 'orb').sort((a, b) => abs(a.y - .42) - abs(b.y - .42)), ...tree.filter(p => p.kind === 'star' && p.r > .1)];
+tree.forEach(p => { p.seat = -1 }); seats.forEach((p, i) => { p.seat = i }); route(seats[0]);
+
+const BOXES = [{ x: -.41, z: .12, w: .108, h: .78, yaw: .55, c: 'mint' }, { x: -.215, z: .42, w: .125, h: .62, yaw: -.4, c: 'gold' }, { x: .005, z: .62, w: .142, h: .74, yaw: .46, c: 'coral' }, { x: .225, z: .4, w: .114, h: .96, yaw: -.52, c: 'ice' }, { x: .415, z: .14, w: .112, h: .6, yaw: .34, c: 'gold' }].map(b => ({ ...b, open: 0, hop: 0, X: 0, Y: 0, W: 0 }));
+
+/* ---------- where everything stands ---------- */
+let skyline = new Float32Array(1), W = 0, H = 0, D = 1, tall = true, S = 1, cx = 0, base = 0, shore = 0, dust, land, title = null, twinkles = [], formX = 0, formY = 0;
+let ink = 0, form = 0, grow = 0, home = 1, cam = 0, lean = 0, dim = 0, birth = 0, spin = 0, twist = .15, glow = 0, chosen = 2, T = 0, wishes = 0, picked = -1, tilt = 0, lite = 0, comet = null, sparks = [], bits = [], rings = [];
+const spotOf = () => { const s = tall ? min(H * .56, W * 1.08) : min(H * .8, W * .56); return { x: cx, y: mix(tall ? H * .665 : H * .5 + s * .49, base, home), s: mix(s, S, home) } };
+/* where a point of the tree belongs right now */
+const goal = (p, at) => { const q = p.a + spin, z = sin(q) * p.r, k = FAR / (FAR - z); return [at.x + cos(q) * p.r * k * at.s, at.y - ((p.y - EYE) * k + EYE) * at.s, z] };
+
+function makeSky() {
+  const h = H * 1.75, K = 5; dust = canvas(W * D, h * D); const q = dust.getContext('2d'); q.scale(D, D); seed = 77;
+  const A = [-W * .12, H * 1.46], B = [W * 1.12, H * .06], L = hypot(B[0] - A[0], B[1] - A[1]), nx = -(B[1] - A[1]) / L, ny = (B[0] - A[0]) / L, big = clamp(max(W, H) * .8, 300, 900), way = (t, off) => { const o = off + sin(t * 7) * big * .03; return [mix(A[0], B[0], t) + nx * o, mix(A[1], B[1], t) + ny * o] };
+  const mist = canvas(W / K, h / K), m = mist.getContext('2d'), mw = mist.width, mh = mist.height, sum = new Float32Array(mw * mh * 3), veil = new Float32Array(mw * mh).fill(1), im = m.createImageData(mw, mh);
+  const cloud = (t, off, r, f) => { const [x, y] = way(t, off); for (let j = max(0, Math.ceil((y - r) / K)); j < min(mh, (y + r) / K); j++) for (let i = max(0, Math.ceil((x - r) / K)); i < min(mw, (x + r) / K); i++) { const d = 1 - hypot(i * K - x, j * K - y) / r; if (d > 0) f(j * mw + i, d * d * (3 - 2 * d)) } };
+  for (let i = 0; i < 260; i++) { const c = [[92, 120, 196], [120, 128, 196], [74, 136, 176], [196, 136, 156]][i % 4]; cloud(rnd(), bell() * big * .17, big * (.05 + rnd() * .13), (k, d) => { for (let n = 0; n < 3; n++) sum[k * 3 + n] += c[n] * d * .034 }) }
+  for (let i = 0; i < 520; i++) { const t = rnd(); cloud(t, sin(t * 9) * big * .03 + bell() * big * .05, big * (.01 + rnd() * .03), (k, d) => { veil[k] *= 1 - d * .13 }) }
+  for (let k = 0; k < veil.length; k++) { for (let n = 0; n < 3; n++) im.data[k * 4 + n] = sum[k * 3 + n] * veil[k] + rnd(); im.data[k * 4 + 3] = 255 } m.putImageData(im, 0, 0);
+  q.imageSmoothingQuality = 'high'; q.drawImage(mist, 0, 0, W, h);
+  const n = W * h / 400; for (let i = 0; i < n; i++) { const milky = i % 5 < 3, [x, y] = milky ? way(rnd(), bell() * big * .2) : [rnd() * W, rnd() * h], m = Math.pow(rnd(), 6); q.globalAlpha = (milky ? .14 + rnd() * .36 : .16 + rnd() * .4) + m * .35; q.fillStyle = ['#fff', '#cfdcff', '#cfdcff', '#ffe9cf'][i % 4]; q.beginPath(); q.arc(x, y, .34 + rnd() * .22 + m * .5, 0, TAU); q.fill() }
+  /* a whisper of grain keeps the dark blue from breaking into stripes */
+  const s = canvas(128, 128), p = s.getContext('2d'), dots = p.createImageData(128, 128); for (let i = 0; i < dots.data.length; i += 4) { dots.data[i] = dots.data[i + 1] = dots.data[i + 2] = 255; dots.data[i + 3] = rnd() * 7 } p.putImageData(dots, 0, 0); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.fillStyle = q.createPattern(s, 'repeat'); q.fillRect(0, 0, dust.width, dust.height);
+  twinkles = []; for (let i = 0; i < clamp(W * H / 9000, 40, 130); i++) twinkles.push({ x: rnd() * W, y: rnd() * h, w: 5 + Math.pow(rnd(), 3) * 12, ph: rnd() * TAU, sp: .4 + rnd() * 1.5, c: ['ice', 'white', 'ice', 'gold'][i % 4] });
+}
+function makeLand() {
+  const y0 = S * .5, h = H * 1.3 - shore + y0; skyline = new Float32Array(W + 5); land = canvas(W * D, h * D); const q = land.getContext('2d'); q.scale(D, D); seed = 5;
+  const ridge = (amp, k, ph) => x => y0 - amp * (.55 + .3 * sin(x / W * k + ph) + .2 * sin(x / W * k * 2.7 + ph * 3) + .07 * sin(x / W * k * 7.3 + ph) + .03 * sin(x / W * k * 19 + ph));
+  [[S * .24, 5.2, 1.1, '#13254a', '#1f3b66'], [S * .13, 7.4, 4, '#0a1734', '#132852']].forEach(([amp, k, ph, a, b]) => { const f = ridge(amp, W > 900 ? k * 1.5 : k, ph); q.fillStyle = fade(q.createLinearGradient(0, y0 - amp, 0, y0), [[0, a], [1, b]]); q.beginPath(); q.moveTo(0, y0 + 1); for (let x = 0; x <= W + 4; x += 4) { const y = f(x); q.lineTo(x, y); for (let i = x; i < min(x + 4, W + 5); i++) skyline[i] = max(skyline[i], y0 - y) } q.lineTo(W, y0 + 1); q.fill() });
+  q.fillStyle = fade(q.createLinearGradient(0, y0, 0, h), [[0, '#294a75'], [.1, '#18325e'], [.45, '#0a1937'], [1, '#050b1c']]); q.fillRect(0, y0, W, h - y0);
+  q.fillStyle = fade(q.createLinearGradient(0, y0 - S * .12, 0, y0 + S * .05), [[0, 'rgba(150,180,225,0)'], [.7, 'rgba(150,180,225,.17)'], [1, 'rgba(150,180,225,0)']]); q.fillRect(0, y0 - S * .12, W, S * .17);
+  for (let i = 0; i < 70; i++) { const t = Math.pow(rnd(), 1.6), y = y0 + 3 + t * (h - y0), w = mix(14, 120, t) * (.5 + rnd()), x = rnd() * W; q.fillStyle = 'rgba(170,200,245,' + (.05 + .07 * rnd()) + ')'; q.beginPath(); q.ellipse(x, y, w / 2, .5 + t * .7, 0, 0, TAU); q.fill() }
+}
+let inked = false;      /* the pen letters can only be traced once the font is here */
+/* the words sit under the tree, or higher when there are many of them on a small screen */
+const seat = () => { $('words').style.top = min(H * .7, H - $('words').offsetHeight - 14) + 'px' };
+function makeTitle() {
+  seed = 9; let px = tall ? min(W * .212, H * .122, 138) : min(W * .125, H * .25, 190), x0 = max(44, W * .06), y0 = tall ? H * .115 : H * .27, all = [], links = []; if (inked) px *= min(1, (tall ? W - 36 : cx - S * .4 - x0) / inkWidth(tall ? 'Merry Christmas' : 'Christmas', px));
+  if (inked) (tall ? [['Merry Christmas', cx, y0]] : [['Merry', 0, y0], ['Christmas', 0, y0 + px * .72]]).forEach(([t, x, y]) => { const l = lettering(t, px, max(4.4, px * .052)), from = all.length; l.beads.forEach(([a, b]) => all.push([(tall ? x : x0 + l.w / 2) + a, y + b])); l.links.forEach(([a, b]) => links.push([a + from, b + from])) });
+  title = { px, links, beads: all.map(([x, y]) => ({ x, y, d: span(x, tall ? 0 : x0, tall ? W : x0 + px * 2.6) * .7 + rnd() * .3, w: 5 + px * .032 + rnd() * 2, ph: rnd() * TAU, fx: rnd() * W, fy: rnd() * H * .6 })) };
+  const to = $('to').style; to.left = tall ? '0' : x0 + 6 + 'px'; to.right = tall ? '0' : 'auto'; to.top = y0 - px * .5 - 34 + 'px';
+  main.classList.toggle('wide', !tall); main.style.setProperty('--x', x0 + 8 + 'px'); main.style.setProperty('--y', (tall ? H * .36 : y0 + px * 1.32) + 'px'); main.style.setProperty('--cut', cx - S * .46 + 'px'); seat();
+}
+const mouth = b => b.Y - b.W * b.h;
+function placeBoxes() {
+  BOXES.forEach((b, i) => { b.W = b.w * min(S, tall ? S : H * .6) * .92; b.X = cx + b.x * min(S, W * .98); b.Y = base + S * (.045 + b.z * .125);
+    const e = $('boxes').children[i]; if (!e) return; const w = max(48, b.W * 1.5), h = b.W * (b.h + .95); e.style.cssText = 'left:' + (b.X - w / 2) + 'px;top:' + (b.Y - h + b.W * .35) + 'px;width:' + w + 'px;height:' + h + 'px' });
+}
+function fit(again) {
+  const b = main.getBoundingClientRect(); if (!b.width || !again && W === round(b.width) && (H === round(b.height) || document.activeElement === $('gift'))) return;      /* a phone keyboard must not squash the sky */
+  W = round(b.width); H = round(b.height); D = min(devicePixelRatio || 1, lite > 1 ? 1.25 : 2, Math.sqrt(5.2e6 / (W * H))); tall = W < H * 1.15; sky.width = round(W * D); sky.height = round(H * D); sky.style.height = H + 'px';
+  S = tall ? min(H * .53, W * 1.06) : min(H * .7, W * .52); cx = tall ? W / 2 : W * .68; base = H * (tall ? .735 : .775); shore = base - S * .1;
+  makeSky(); makeLand(); makeTitle(); placeBoxes(); aim(); draw();
+}
+/* the writing line floats in the light above the open box; on a phone the view moves so that the keyboard leaves it free */
+function aim() { const b = BOXES[chosen]; formX = tall ? W / 2 : clamp(b.X, 300, W - 300); formY = tall ? H * .42 : mouth(b) - H * .05 - 128; $('write').style.left = formX + 'px'; $('write').style.top = formY + 'px' }
+const shift = () => { const b = BOXES[chosen]; return [tall ? lean * (W / 2 - b.X) : 0, cam * H * 1.14 - lean * (tall ? mouth(b) - H * .645 : -H * .05)] };
+
+/* ---------- drawing ---------- */
+function locate(gx, gy) {      /* from its place among the stars to its place on the tree */
+  const at = spotOf(), loop = H * 1.12;
+  for (const p of tree) {
+    let [x, y, z] = goal(p, at); p.Z = z; if (home >= 1) { x += gx; y += gy }
+    if (p.kind === 'dust' || form >= 1) { p.X = x; p.Y = y; p.e = 1; continue }
+    const e = p.e = soft(span(form, p.d * .4, p.d * .4 + .6)), sx = p.sx * W, sy = (p.sy * shore * .93 + cam * loop) % loop; p.X = mix(sx, x, e) + sin(e * PI) * (p.sy - .5) * at.s * .3; p.Y = mix(sy, y, e) - sin(e * PI) * at.s * .05;
+  }
+  return at;
+}
+const streak = (c, x, y, w, a) => { const v = 1 + min(5, tilt * 7); if (v < 1.1) return lamp(c, x, y, w, a); g.globalAlpha = min(1, a * 1.3) / Math.sqrt(v); g.drawImage(LAMP[c], x - w / 2, y - w * v / 2, w, w * v) };
+function drawStray(free) { for (const p of tree) if (p.kind !== 'dust' && p.kind !== 'top' && free(p.X, p.Y)) streak(p.d < .7 ? 'ice' : 'gold', p.X, p.Y, p.sw, (.3 + .7 * Math.pow(.5 + .5 * sin(T * p.sp + p.ph), 2)) * (1 - .35 * dim) * birth) }
+function drawGlow(at) {      /* the glow in the air around the tree, and on the water under it */
+  const lit = 1 - .6 * dim, s = at.s, floor = soft(home) * span(grow, .8, 1), [x0, b] = foot(at); if (!grow) return;
+  haze('pine', x0, b - s * .4, s * 1.5, .3 * lit * grow + glow * .25); haze('gold', x0, b - s * .28, s * .95, .1 * lit * grow + glow * .16);
+  if (floor) { g.save(); g.translate(x0, b + s * .012); g.scale(1, .17); haze('gold', 0, 0, s * 1.35, .34 * lit * floor); haze('mint', 0, 0, s * 1.9, .2 * lit * floor); g.restore() }
+}
+const foot = at => home >= 1 ? [at.x + shift()[0], at.y + shift()[1]] : [at.x, at.y];
+function drawTree(at) {
+  const lit = 1 - .6 * dim, s = at.s, size = clamp(s / 430, .72, 1.45), wave = T * .15 % 1.8 - .25, floor = soft(home) * span(grow, .8, 1), got = p => span(grow, p.t - .02, p.t + .02), b = foot(at)[1];
+  if (grow > 0) for (const back of [true, false]) {      /* the joins, far side first and fainter */
+    g.lineCap = 'round'; for (const e of lines) {
+      const p = e.a, q = e.b, z = (p.Z + q.Z) / 2, rear = z < -.03; if (rear !== back) continue; const u = clamp((grow - p.t) / e.l, 0, 1), v = clamp((grow - q.t) / e.l, 0, 1); if (!u && !v) continue;
+      const y = (p.y + q.y) / 2, run = grow < 1 ? 0 : max(0, 1 - abs(1 - y - wave) * 8), full = u + v >= 1, seg = (a, c) => { g.beginPath(); g.moveTo(mix(p.X, q.X, a), mix(p.Y, q.Y, a)); g.lineTo(mix(p.X, q.X, c), mix(p.Y, q.Y, c)); g.stroke() };
+      g.strokeStyle = y > .82 ? '#ffd0c2' : y > .5 ? '#cfeee6' : '#a8e6d6'; g.lineWidth = (rear ? .7 : .95) * size; g.globalAlpha = clamp((rear ? .1 : mix(.2, .44, span(z, 0, .25))) * lit * (1 + run * .9 + glow), 0, 1);
+      if (full) seg(0, 1); else { if (u) { seg(0, u); lamp('coral', mix(p.X, q.X, u), mix(p.Y, q.Y, u), 22 * size, .9); g.globalAlpha = .6 } if (v) { seg(1 - v, 1); lamp('coral', mix(q.X, p.X, v), mix(q.Y, p.Y, v), 22 * size, .9) } }
+    }
+  }
+  for (const p of tree) {
+    if (p.kind === 'top') continue; const on = got(p), wish = p.seat > 0 && p.seat < wishes, mine = p.seat > 0 && p.seat === picked; if (p.kind === 'dust' && (!on || lite && p.d > .6)) continue;
+    const near = p.r ? .5 + p.Z / p.r * .5 : .6, seen = mix(1, mix(.2, 1, near), p.e), hit = grow < 1 && on ? Math.exp(-(grow - p.t) * 16) : 0, run = max(0, 1 - abs(1 - p.y - wave) * 8) * (grow < 1 ? 0 : 1), tw = .76 + .24 * sin(T * p.sp + p.ph);
+    const a = mix(.75, p.l, p.e) * seen * tw * lit * (p.kind === 'dust' ? on : .5 + .5 * on) * (1 + run * .5 + hit + glow * .4), w = mix(p.sw, p.w * size * mix(.76, 1.12, near), p.e) * (1 + hit * 1.1 + run * .15 + (wish ? .35 : 0) + (mine ? .6 : 0)), c = wish || hit > .3 ? 'coral' : p.e < .5 ? 'ice' : p.c;
+    lamp(c, p.X, p.Y, w, a); if (p.w > 22 && near > .5 && p.e > .9) stamp(ray, p.X, p.Y, w * 2.3, a * .5 * tw); if (hit > .05 && p.kind !== 'dust' || wish) haze('coral', p.X, p.Y, w * 3.4, (hit * (p.kind === 'bulb' ? .14 : .36) + (wish ? .34 * tw : 0) + (mine ? .4 : 0)) * lit); if (mine) stamp(ray, p.X, p.Y, w * 3.4, .9 * lit);
+    if (floor && (lite ? p.w > 13 && p.d > .3 : p.kind !== 'dust' || p.d > .7)) { const f = 1 - p.y, y = b + (b - p.Y) * .5; if (y < H + 20) { g.globalAlpha = clamp(a * (.08 + .24 * f) * floor, 0, 1); g.drawImage(LAMP[c], p.X + sin(y * .13 + T * 1.5) * (1 + (y - b) * .025) - w * .55, y - w * 1.25, w * 1.1, w * 2.5) } }
+  }
+  const p = tree[TOP]; if (wishes > 0 || grow > 0) { const tw = .86 + .14 * sin(T * 1.7), r = s * .05, on = soft(span(grow, 0, .1)), me = picked === 0 ? 1 : 0;      /* the first gift, on top */
+    haze('coral', p.X, p.Y, s * (.42 + glow * .3), (.6 * tw + glow * .4) * lit * on); haze('gold', p.X, p.Y, s * .2, .7 * lit * on); stamp(ray, p.X, p.Y, s * (.36 + glow * .3 + me * .1), (.8 * tw + glow) * lit * on);
+    const c = []; for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5; c.push([p.X + cos(a) * r * (i % 2 ? .45 : 1), p.Y + sin(a) * r * (i % 2 ? .45 : 1)]) } g.globalAlpha = .85 * on * lit; g.strokeStyle = '#ffd9cc'; g.lineWidth = 1.1; g.beginPath(); c.forEach(q => g.lineTo(...q)); g.closePath(); g.stroke();
+    c.forEach((q, i) => lamp(i % 2 ? 'coral' : 'white', q[0], q[1], (i % 2 ? 8 : 13) * size, on * lit)); lamp('white', p.X, p.Y, 24 * size, on * lit * tw); if (floor) { g.globalAlpha = .3 * floor * lit; g.drawImage(HAZE.coral, p.X - s * .04, b + s * .4, s * .08, s * .2) } }
+}
+const wrap = p => { const s = [...p].sort((a, b) => a[0] - b[0] || a[1] - b[1]), half = q => q.reduce((h, c) => { while (h.length > 1 && (h[h.length - 1][0] - h[h.length - 2][0]) * (c[1] - h[h.length - 2][1]) - (h[h.length - 1][1] - h[h.length - 2][1]) * (c[0] - h[h.length - 2][0]) <= 0) h.pop(); h.push(c); return h }, []); return half(s).slice(0, -1).concat(half(s.reverse()).slice(0, -1)) };
+function drawBox(b, gx, gy) {
+  const e = soft(span(birth, .3, .9)); if (!e) return; const lit = e * (1 - .8 * dim * (1 - b.open)), o = b.open + b.hop, w = b.W, ca = cos(b.yaw), sa = sin(b.yaw), x0 = b.X + gx, y0 = b.Y + gy, size = clamp(w / 58, .7, 1.4);
+  const at = (x, y, z) => [x0 + (x * ca - z * sa) * w, y0 - y * w + (x * sa + z * ca) * w * .36], q = [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]], back = q.reduce((m, c, i) => c[0] * sa + c[1] * ca < q[m][0] * sa + q[m][1] * ca ? i : m, 0);
+  const la = -.95 * o, lx = -w * .98 * o, ly = -sin(min(1, o) * PI) * w * .55 + o * o * w * (b.h * .52), px = x0, py = y0 - (b.h + .1) * w, spinLid = (X, Y) => { const dx = X - px, dy = Y - py; return [px + dx * cos(la) - dy * sin(la) + lx, py + dx * sin(la) + dy * cos(la) + ly] };
+  const lidAt = (x, y, z) => spinLid(...at(x * 1.13, b.h + y, z * 1.13));
+  const low = q.map(c => at(c[0], 0, c[1])), top = q.map(c => at(c[0], b.h, c[1])), l0 = q.map(c => lidAt(c[0], 0, c[1])), l1 = q.map(c => lidAt(c[0], .2, c[1])), front = [0, 1, 2, 3].filter(i => i !== back && (i + 1) % 4 !== back);
+  const glass = p => { const h = wrap(p); g.beginPath(); h.forEach(c => g.lineTo(...c)); g.closePath(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = .84 * e; g.fillStyle = veil ? '#000' : '#0b1834'; g.fill(); g.globalCompositeOperation = 'lighter' };
+  const path = (list, a) => { if (veil) return; g.globalAlpha = a * lit; g.beginPath(); for (const [p, r] of list) { g.moveTo(...p); g.lineTo(...r) } g.stroke() }, half = (p, r) => [(p[0] + r[0]) / 2, (p[1] + r[1]) / 2], side = [0, 1, 2, 3].map(i => [i, (i + 1) % 4]);
+  g.lineWidth = 1; g.strokeStyle = 'rgb(' + HUE[b.c] + ')';
+  haze(b.c, x0, y0 - w * .2, w * 2.6, .22 * lit); glass(low.concat(top));
+  path(side.filter(([i, j]) => i !== back && j !== back).map(([i, j]) => [low[i], low[j]]).concat([0, 1, 2, 3].filter(i => i !== back).map(i => [low[i], top[i]]), side.map(([i, j]) => [top[i], top[j]])), .5); path([[low[back], top[back]], [low[back], low[(back + 1) % 4]], [low[back], low[(back + 3) % 4]]], .16);
+  path(front.map(i => [half(low[i], low[(i + 1) % 4]), half(top[i], top[(i + 1) % 4])]), .3);
+  if (b.open > .02) { const up = w * 3.6, y = y0 - b.h * w, xs = top.map(p => p[0]), l = min(...xs), r = max(...xs); g.globalAlpha = b.open; g.fillStyle = fade(g.createLinearGradient(0, y, 0, y - up), [[0, 'rgba(255,170,150,.13)'], [.4, 'rgba(255,160,140,.045)'], [1, 'rgba(255,160,140,0)']]);
+    for (let i = 0; i < 7; i++) { const k = i / 7 * .5, m = (l + r) / 2, u = (r - l) / 2 * (1 - k * .9), v = (r - l) / 2 * 2.7 * (1 - k * 1.5); g.beginPath(); g.moveTo(m - u, y); g.lineTo(m - v, y - up); g.lineTo(m + v, y - up); g.lineTo(m + u, y); g.fill() } haze('coral', x0, y, w * 2.4, .8 * b.open) }
+  top.concat(low.filter((c, i) => i !== back)).forEach(p => lamp('white', p[0], p[1], 15 * size, lit));
+  glass(l0.concat(l1)); path(side.filter(([i, j]) => i !== back && j !== back).map(([i, j]) => [l0[i], l0[j]]).concat(side.map(([i, j]) => [l1[i], l1[j]]), [0, 1, 2, 3].filter(i => i !== back).map(i => [l0[i], l1[i]])), .56);
+  const mid = side.map(([i, j]) => half(l1[i], l1[j])), k = half(mid[0], mid[2]); path([[mid[0], mid[2]], [mid[1], mid[3]], ...front.map(i => [mid[i], half(l0[i], l0[(i + 1) % 4])])], .45);
+  const a = la, tie = (x, y) => [k[0] + (x * cos(a) + y * sin(a)) * w, k[1] + (x * sin(a) - y * cos(a)) * w], loops = [-1, 1].map(d => [tie(0, 0), tie(d * .2, .34), tie(d * .42, .27), tie(d * .36, .06)]); path(loops.flatMap(l => l.map((p, i) => [p, l[(i + 1) % 4]])), .8);
+  l1.concat(l0.filter((c, i) => i !== back)).forEach(p => lamp('white', p[0], p[1], 14 * size, lit)); loops.forEach(l => l.slice(1).forEach(p => lamp('white', p[0], p[1], 11 * size, lit))); lamp('white', k[0], k[1], 19 * size, lit);
+}
+function drawTitle(gx, gy, rest) {
+  if (!title) return; const a = (1 - .8 * dim) * (1 - span(cam, .05, .45)); if (a <= 0 || !rest && ink < 1) return; const wave = T * .22 % 2.4 - .3, at = b => { const e = soft(span(ink, b.d * .45, .5 + b.d * .45)); return [mix(b.fx, b.x, e) + gx * .4, mix(b.fy, b.y, e) + gy * .9, e] };
+  if (!rest) { title.beads.forEach((b, i) => { const run = max(0, 1 - abs(b.d - wave) * 5), k = run * .6 + (i % 3 ? 0 : .34 * (.5 + .5 * sin(T * 1.6 + b.ph))); if (k > .04) { const [x, y] = at(b); lamp('white', x, y, b.w * (1.05 + run * .4), a * k) } }); return }
+  const pos = title.beads.map(at); g.globalAlpha = .36 * a * soft(span(ink, .85, 1)); g.strokeStyle = '#ffd9cc'; g.lineWidth = max(.9, title.px * .014); g.lineCap = 'round'; g.beginPath(); for (const [i, j] of title.links) { g.moveTo(pos[i][0], pos[i][1]); g.lineTo(pos[j][0], pos[j][1]) } g.stroke();
+  pos.forEach(([x, y, e], i) => lamp('white', x, y, title.beads[i].w, a * (.12 + .64 * e)));
+}
+/* whatever stands still is painted once and kept: the sky with hills and lake, and the row of boxes */
+const kept = { sky: {}, boxes: {} };
+function keep(slot, key, top, bottom, paint, over) {
+  const k = kept[slot], y = Math.floor(top * D), h = Math.ceil(bottom * D) - y; if (h < 1) return; key = [key, W, H, D].join();
+  if (key !== k.key) {
+    if (key !== k.was) { k.was = key; return paint() }
+    const sheet = (n, black) => { const c = k[n] = k[n] && k[n].width === sky.width && k[n].height === h ? k[n] : canvas(sky.width, h); g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, h); if (black) { g.fillStyle = '#000'; g.fillRect(0, 0, c.width, h) } g.setTransform(D, 0, 0, D, 0, -y); g.globalCompositeOperation = 'lighter'; paint(); g = screen };
+    sheet('light', true); if (over) { veil = true; sheet('glass', false); veil = false } k.key = key;
+  }
+  /* what lies over the tree is laid down in two sheets: first its glass, which darkens, then its light, which adds */
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; if (over) { g.drawImage(k.glass, 0, y); g.globalCompositeOperation = 'lighter' } g.drawImage(k.light, 0, y); g.restore();
+}
+function draw() {
+  if (!W) return; const [gx, gy] = shift(), end = shore + gy, at = locate(gx, gy), roll = -(1 - cam) * H * .75 - lean * H * .03, lake = end < H + S, view = [cam, lean, dim].join(); g = screen; g.setTransform(D, 0, 0, D, 0, 0);
+  keep('sky', [view, home, grow, glow, ink, inked, chosen].join(), 0, H, () => {
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = fade(g.createLinearGradient(0, end - H * 1.9, 0, end), [[0, '#040817'], [.45, '#071230'], [.75, '#0e234a'], [.92, '#1d3c68'], [1, '#33587f']]); g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - .35 * dim; g.drawImage(dust, 0, roll, W, H * 1.75); if (lake) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.drawImage(land, 0, end - S * .5, W, H * 1.3 - shore + S * .5); g.globalCompositeOperation = 'lighter' }
+    if (form > 0) drawGlow(at); drawTitle(gx, gy, true);
+  });
+  g.globalCompositeOperation = 'lighter'; const clearSky = (x, y) => y > -12 && y < end - skyline[clamp(round(x), 0, W)] - 1;
+  for (const s of twinkles) { const y = s.y + roll; if (clearSky(s.x, y)) { const a = (.35 + .65 * Math.pow(.5 + .5 * sin(T * s.sp + s.ph), 2)) * (1 - .3 * dim); streak(s.c, s.x, y, s.w, a); if (s.w > 12 && tilt < .1) stamp(ray, s.x, y, s.w * 2.2, a * .5) } }
+  if (form > 0) drawTree(at); else drawStray(clearSky);
+  if (dim) { const r = min(W * .75, 460); g.globalCompositeOperation = 'source-over'; g.globalAlpha = dim; g.save(); g.translate(formX, formY); g.scale(1, .62); g.fillStyle = fade(g.createRadialGradient(0, 0, 0, 0, 0, r), [[0, 'rgba(6,12,30,.8)'], [.5, 'rgba(6,12,30,.52)'], [1, 'rgba(6,12,30,0)']]); g.fillRect(-r, -r, r * 2, r * 2); g.restore(); g.globalCompositeOperation = 'lighter' }
+  if (lake) { const row = () => [0, 4, 1, 3, 2].forEach(i => drawBox(BOXES[i], gx, gy)); BOXES.some(b => b.open || b.hop) ? row() : keep('boxes', [view, birth].join(), min(...BOXES.map(b => b.Y - b.W * (b.h + 2.4))) + gy, max(...BOXES.map(b => b.Y + b.W * 1.6)) + gy, row, true); g.globalCompositeOperation = 'lighter' }
+  drawTitle(gx, gy);
+  for (const p of rings) { g.globalAlpha = (1 - p.t) * .7; g.strokeStyle = '#ffc9ba'; g.lineWidth = 1.4 * (1 - p.t) + .4; g.beginPath(); g.arc(p.x, p.y, out(p.t) * p.r, 0, TAU); g.stroke() }
+  for (const p of sparks) lamp(p.c, p.x, p.y, p.w * (1 - p.t * .6), (1 - p.t) * p.a);
+  for (const p of bits) lamp(p.c, p.x, p.y, p.w, p.a);
+  if (comet) { const f = comet.f || 0, w = comet.w; haze('coral', comet.x, comet.y, w * (5.5 + f * 5), .85 * comet.a); lamp('coral', comet.x, comet.y, w * 2.2, comet.a); lamp('white', comet.x, comet.y, w * 1.5, comet.a); stamp(ray, comet.x, comet.y, w * (4 + f * 7), comet.a) }
+  g.globalAlpha = 1;
+}
+/* ---------- moving ---------- */
+const acts = new Set(); let last = 0, stale = true, hand = null, face = null, pace = .016;
+/* f gets a number from 0 to 1 until ms have passed; with less motion asked for, it goes straight to the end */
+const run = (ms, f, ease = soft) => new Promise(done => { acts.add({ t: 0, ms: calm.matches ? 0 : ms, f, ease, done }) });
+const straight = t => t, nap = ms => run(ms, () => {});
+function tick(now) {
+  requestAnimationFrame(tick); const dt = clamp((now - last) / 1000, 0, .05), was = cam; last = now; if (!W || calm.matches && !acts.size && !stale) return; stale = false;
+  for (const a of [...acts]) { a.t = a.ms ? min(1, a.t + dt * 1000 / a.ms) : 1; a.f(a.ease(a.t), dt); if (a.t >= 1) { acts.delete(a); a.done() } }
+  if (!calm.matches) T += dt; pace += (dt - pace) * .04; if (pace > .03 && T > 4 && lite < 2 && !acts.size && mode === 'ground') { pace = .016; if (++lite > 1) fit(true) }      /* a slow phone gets fewer and coarser points */
+  if (face !== null) { const d = ((face - spin) % TAU + TAU * 1.5) % TAU - PI; spin += calm.matches ? d : d * min(1, dt * 3.2) } else if (!hand && !calm.matches) { spin += twist * dt; twist += (.15 - twist) * min(1, dt * 1.2) }
+  tilt = dt ? abs(cam - was) / dt : 0;
+  if (comet && comet.trail && !calm.matches) for (let i = 0; i < 4; i++) sparks.push({ x: comet.x + bell() * 5, y: comet.y + bell() * 5, vx: bell() * 26, vy: 40 + tilt * H * .55 + rnd() * 60, w: 6 + rnd() * 9, c: rnd() < .55 ? 'coral' : rnd() < .5 ? 'gold' : 'white', a: .9, t: 0, life: .7 + rnd() * .9 });
+  sparks = sparks.filter(p => (p.t += dt / p.life) < 1); for (const p of sparks) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .985 }
+  rings = rings.filter(p => (p.t += dt / p.life) < 1); draw();
+}
+const burst = (x, y, r, n = 26) => { if (calm.matches) return; rings.push({ x, y, r, t: 0, life: 1.1 }, { x, y, r: r * .55, t: 0, life: .8 }); for (let i = 0; i < n; i++) { const a = rnd() * TAU, v = r * (.25 + rnd()); sparks.push({ x, y, vx: cos(a) * v, vy: sin(a) * v + 12, w: 5 + rnd() * 9, c: rnd() < .6 ? 'coral' : 'white', a: 1, t: 0, life: .6 + rnd() * .9 }) } };
+
+/* ---------- opening a box ---------- */
+let mode = 'ground', gifts = [], owner = false, able = null, sharing = false;
+const field = $('gift'), note = $('oops');
+const fitInk = () => { const room = field.clientWidth - 16; field.style.fontSize = clamp(44 * room / max(1, inkWidth(field.value, 44)), 24, 44) + 'px' };
+field.addEventListener('input', () => { fitInk(); note.textContent = '' });
+BOXES.forEach((b, i) => { const e = document.createElement('button'); e.className = 'box'; e.type = 'button'; e.setAttribute('aria-label', (i + 1) + '번째 선물 상자 열기'); e.onclick = () => open(i); e.onpointerenter = () => { if (mode === 'ground' && !calm.matches) run(700, t => { b.hop = sin(t * PI) * .22 }, straight) }; $('boxes').append(e) });
+function open(i) {
+  if (mode !== 'ground') return; mode = 'write'; chosen = i; aim(); main.classList.add('writing'); $('write').classList.remove('gone'); note.textContent = ''; field.focus({ preventScroll: true });      /* at once, or phones keep the keyboard shut */
+  const b = BOXES[i], from = [b.open, lean, dim]; b.hop = 0; run(750, t => { b.open = mix(from[0], 1, t); lean = mix(from[1], 1, t); dim = mix(from[2], 1, t) });
+}
+const settle = ms => { const b = BOXES[chosen], from = [b.open, lean, dim]; return run(ms, t => { b.open = mix(from[0], 0, t); lean = mix(from[1], 0, t); dim = mix(from[2], 0, t) }) };
+async function shut() {
+  if (mode !== 'write') return; mode = 'busy'; $('write').classList.add('gone'); field.blur(); await settle(520); mode = 'ground'; main.classList.remove('writing'); $('boxes').children[chosen].focus({ preventScroll: true });
+}
+$('shut').onclick = shut; addEventListener('keydown', e => { if (e.key === 'Escape') mode === 'write' ? shut() : mode === 'sky' && comeDown() });
+
+/* ---------- the letters become a star, the star climbs, the stars join into the tree ---------- */
+$('write').addEventListener('submit', async e => {
+  e.preventDefault(); if (mode !== 'write') return; const text = field.value.trim().replace(/\s+/g, ' ');
+  if (!text) { note.textContent = '받고 싶은 선물을 적어 주세요.'; field.focus(); return }
+  mode = 'show'; deliver({ id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), gift: text, at: Date.now() });
+  await penned(text, 500);
+  await rise(text); words({ gift: text, first: wishes === 1 });
+});
+async function rise(text) {
+  const box = main.getBoundingClientRect(), r = field.getBoundingClientRect(), px = parseFloat(getComputedStyle(field).fontSize), x0 = r.x - box.x + r.width / 2, y0 = r.y - box.y + r.height / 2, star = seats[min(wishes, seats.length - 1)], b = BOXES[chosen];
+  if (calm.matches) { $('write').classList.add('gone'); field.blur(); field.value = ''; fitInk(); b.open = lean = dim = home = 0; cam = form = grow = 1; route(star); if (star.seat) spin = PI / 2 - star.a; wishes = max(wishes + 1, gifts.length); stale = true; return }
+  let beads = lettering(text, px, 3.2).beads; while (beads.length > 460) beads = beads.filter((p, i) => i % 3); const wide = max(60, ...beads.map(p => abs(p[0])));
+  bits = beads.map(([x, y]) => ({ c: rnd() < .35 ? 'white' : 'coral', x: x0 + x, y: y0 + y, r: hypot(x, y + 46), a0: Math.atan2(y + 46, x), w: 0, a: 0, k: 6 + rnd() * 4, d: clamp((x / wide + 1) / 2, 0, 1) * .3 + rnd() * .2, turn: 1.6 + rnd() * 1.4 }));
+  $('write').classList.add('gone'); field.blur(); comet = { x: x0, y: y0 - 46, w: 0, a: 1, f: 0 };
+  await run(480, t => bits.forEach(p => { p.a = t; p.w = p.k * mix(1.7, 1, t) }));
+  /* a tree that already stands lets go of its stars, so that they can gather around the new one */
+  const old = form > 0 ? run(900, t => { grow = 1 - t }).then(() => run(900, t => { form = 1 - t })) : null;
+  await run(1500, t => { let got = 0; bits.forEach(p => { const u = span(t, p.d, p.d + .5), e = rush(u), q = p.a0 + p.turn * e, k = p.r * (1 + .16 * sin(min(1, u * 2.4) * PI)) * (1 - e); p.x = x0 + cos(q) * k; p.y = y0 - 46 + sin(q) * k; p.a = u < 1 ? 1 : 0; got += u >= 1 }); comet.w = (S * .016 + 11) * Math.sqrt(got / bits.length) * 1.5; comet.f = max(0, comet.f - .06) }, straight);
+  bits = []; comet.w = S * .016 + 11; burst(comet.x, comet.y, S * .2, 14); field.value = ''; fitInk();
+  settle(900); await run(520, t => { comet.f = 1 - t; comet.y = y0 - 46 + sin(t * PI / 2) * 16 }); if (old) await old; home = 0; form = 0; grow = 0; route(star);
+  /* up it goes: the view tilts with it until the lake is out of sight */
+  const from = [comet.x, comet.y]; face = star.seat ? PI / 2 - star.a : null; comet.trail = true;
+  await run(2900, t => { cam = soft(span(t, .06, .94)); const [x, y] = goal(star, spotOf()), u = soft(span(t, 0, 1)), side = sin(t * TAU * 1.15) * (1 - t) * W * (tall ? .13 : .06); comet.x = mix(from[0], x, soft(span(t, .15, 1))) + side; comet.y = mix(from[1], y, u) + sin(t * PI) * H * .05 }, straight);
+  comet.trail = false; cam = 1; const top = goal(star, spotOf()); burst(top[0], top[1], min(W, H) * .5, 44); run(1300, t => { if (comet) comet.f = 1 - t }, out);
+  run(5200, () => { if (comet) [comet.x, comet.y] = goal(star, spotOf()) }, straight);
+  await nap(350); run(2100, t => { form = t }, straight); await nap(1350); wishes = max(wishes + 1, gifts.length);
+  await run(3300, t => { grow = t; if (comet) comet.a = 1 - span(t, .02, .16); if (comet && comet.a <= 0) comet = null }, t => mix(t, soft(t), .6));
+  comet = null; grow = 1; form = 1; run(1500, t => { glow = sin(t * PI) }, straight); face = null;
+}
+
+/* ---------- the words under the tree ---------- */
+let state = '', reading = -1;
+const day = at => new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(at);
+const verb = () => sharing ? '보내기' : '복사하기';
+function told() {      /* where the gift is now, in one line */
+  if (reading >= 0) return; const here = state === 'here';
+  $('sent').textContent = { going: able ? '보낸 사람에게 전하는 중이에요' : '', gone: owner ? '나만 볼 수 있게 간직했어요' : '이 페이지를 보낸 사람에게 전했어요', lost: '아직 전하지 못했어요. 인터넷을 확인하고 다시 보내 주세요.', here: sharing ? '보낸 사람에게 살짝 보내 주세요' : '복사해서 보낸 사람에게 살짝 알려 주세요' }[state] || '';
+  $('retry').hidden = state !== 'lost'; $('again').hidden = state === 'lost'; $('copy').hidden = !here; $('copy').textContent = '선물 ' + verb(); $('again').className = here ? 'bare' : 'btn'; seat();
+}
+/* everything written on this visit, and anything never copied before, as one line for a message */
+const wishText = () => '받고 싶은 선물: ' + gifts.filter(x => x.gift).map(x => x.gift).join(', ');
+async function copyWishes() {
+  const text = wishText(); let done = true;
+  try { await navigator.clipboard.writeText(text) }
+  catch (e) {
+    const t = document.createElement('textarea'), was = document.activeElement; t.value = text; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.append(t); t.select(); t.setSelectionRange(0, text.length);
+    try { done = document.execCommand('copy') } catch (e2) { done = false } t.remove(); if (was) was.focus({ preventScroll: true });
+  }
+  if (done) { for (const x of gifts) x.out = true; keepHere() } return done;
+}
+/* the phone's own share sheet where the page may open it, otherwise the clipboard */
+async function handOver() {
+  if (sharing) {
+    try { await navigator.share({ text: wishText() }); for (const x of gifts) x.out = true; keepHere(); return 'sent' }
+    catch (e) { if (e && (e.name === 'AbortError' || e.name === 'InvalidStateError')) return 'closed'; sharing = false }
+  }
+  return await copyWishes() ? 'copied' : 'blocked';
+}
+$('copy').onclick = async () => {
+  const how = await handOver(); if (how === 'closed') return;
+  $('copy').textContent = { sent: '다시 보내기', copied: '복사했어요' }[how] || '선물 복사하기';
+  $('sent').textContent = { sent: '보냈다면 답장을 기다려 보세요', copied: '대화창에 붙여 넣어 보내 주세요' }[how] || '복사가 안 돼요. 캡처해서 보내 주세요'; seat();
+};
+async function words(x) {
+  mode = 'sky'; $('name').classList.remove('on'); $('name').classList.toggle('long', x.gift.length > 11); $('next').classList.add('off'); $('ground').classList.add('off'); $('above').classList.remove('off');
+  $('name').textContent = x.gift; $('what').textContent = reading >= 0 ? (x.name ? x.name + ', ' : '') + day(x.at) : x.first ? '트리 꼭대기의 별이 됐어요' : '트리에 별이 하나 더 켜졌어요'; $('sent').textContent = ''; told();
+  $('toss').hidden = !(owner && reading >= 0); if (reading >= 0) $('again').hidden = $('retry').hidden = $('copy').hidden = true; $('down').className = reading >= 0 ? 'btn' : 'bare'; $('turns').hidden = reading < 0 || gifts.length < 2; $('count').textContent = (reading + 1) + ' / ' + gifts.length; seat();
+  void $('name').offsetWidth; $('name').classList.add('on'); $('name').focus({ preventScroll: true }); $('next').classList.remove('off');
+}
+async function comeDown() {
+  if (mode !== 'sky') return; mode = 'busy'; reading = picked = -1; face = null; $('above').classList.add('off'); await run(2100, t => { cam = 1 - t; home = t }); cam = 0; home = 1; mode = 'ground'; main.classList.remove('writing'); $('ground').classList.remove('off'); lay(); $('boxes').children[chosen].focus({ preventScroll: true });
+}
+$('down').onclick = comeDown; $('again').onclick = async () => { await comeDown(); open((chosen + 1) % BOXES.length) };
+$('retry').onclick = () => deliver();
+
+/* the owner opens the stars one by one; the tree turns each to the front */
+function read(i) { reading = picked = i; const p = seats[min(i, seats.length - 1)]; face = p.seat ? PI / 2 - p.a : null; words(gifts[i]) }
+async function lookAt(i) { if (mode !== 'ground' || !gifts.length) return; mode = 'busy'; $('ground').classList.add('off'); await run(2100, t => { cam = t; home = 1 - t }); read(i) }
+$('look').onclick = async () => {
+  if (owner) return lookAt(gifts.length - 1);
+  const how = await handOver(); if (how === 'closed') return;
+  $('look').textContent = { sent: '선물 다시 보내기', copied: '복사했어요. 붙여 넣어 보내 주세요' }[how] || '복사가 안 돼요. 캡처해 주세요'; if (how === 'blocked') $('lead').textContent = wishText();
+};
+$('prev').onclick = () => read((reading + gifts.length - 1) % gifts.length); $('after').onclick = () => read((reading + 1) % gifts.length);
+let tossed = null; const speak = (text, undo) => { $('say').textContent = text; $('strip').hidden = !text; $('back').hidden = !undo; clearTimeout(speak.t); if (text) speak.t = setTimeout(() => { $('strip').hidden = true }, undo ? 12000 : 7000) };
+$('toss').onclick = async () => {
+  const x = gifts[reading]; if (!x) return; $('toss').disabled = true;
+  try { await within(20000, store.then(s => s.drop(x))); tossed = x; gifts = gifts.filter(y => y.id !== x.id); speak('별을 지웠어요.', true); wishes = gifts.length; if (gifts.length) read(min(reading, gifts.length - 1)); else { await comeDown(); fold() } }
+  catch (e) { speak('별을 지우지 못했어요. 잠시 뒤에 다시 해 주세요.') } finally { $('toss').disabled = false }
+};
+$('back').onclick = async () => { speak(''); const x = tossed; try { await within(20000, store.then(s => s.put(x, x.by))); if (!gifts.some(y => y.id === x.id)) arrive([...gifts, x]); if (reading >= 0) read(gifts.findIndex(y => y.id === x.id)) } catch (e) { speak('별을 되돌리지 못했어요.', true) } };
+
+/* ---------- the stars that are already up ---------- */
+function lay() {
+  const n = gifts.length, here = able === false, mine = here && gifts.some(x => x.gift); $('look').hidden = !(owner ? n : mine); $('look').textContent = owner ? '별 열어 보기' : (gifts.some(x => x.gift && !x.out) ? '적은 선물 ' : '선물 다시 ') + verb();
+  $('lead').textContent = owner && n ? '별 ' + n + '개가 떠 있어요' : wishes ? '상자를 열면 별을 하나 더 띄울 수 있어요' : '상자를 열고 받고 싶은 선물을 적어 주세요';
+  $('lock').textContent = line.length ? '아직 전하지 못한 별이 있어요. 인터넷이 돌아오면 다시 보낼게요.' : mine ? '' : here ? '별을 띄운 다음 보낸 사람에게 살짝 알려 주세요' : able === null ? '' : owner ? '적은 선물은 나만 볼 수 있어요' : '적은 선물은 이 페이지를 보낸 사람만 볼 수 있어요';
+}
+const fold = () => run(700, t => { grow = min(grow, 1 - t) }).then(() => run(900, t => { form = min(form, 1 - t) }));
+async function stand() { if (form > 0 || !wishes) return; route(seats[0]); await run(2000, t => { form = max(form, t) }, straight); await run(2600, t => { grow = max(grow, t) }) }
+function arrive(list) { gifts = [...list].sort((a, b) => a.at - b.at); if (mode === 'show') return; wishes = max(gifts.length, mode === 'sky' && reading < 0 ? wishes : 0); lay(); if (mode === 'ground' || mode === 'write') wishes ? stand() : form > 0 && fold(); if (reading >= 0) $('count').textContent = (reading + 1) + ' / ' + gifts.length }
+
+const within = (ms, p) => Promise.race([p, new Promise((r, no) => setTimeout(() => no(new Error('late')), ms))]);
+/* a gift that did not get through stays in line and goes along with the next try */
+const line = [];
+async function deliver(x) {
+  if (x) line.push(x); if (state === 'going') return; state = 'going'; told();
+  try { while (line.length) { const y = line[0]; await within(20000, store.then(s => { if (!s) throw { code: 'closed' }; return s.put(y) })); line.shift(); if (!gifts.some(z => z.id === y.id)) gifts = [...gifts, y] } state = 'gone' }
+  catch (e) { state = e && e.code === 'closed' ? 'here' : 'lost'; if (state === 'here') { able = false; gifts = [...gifts, ...line.splice(0)]; keepHere() } }
+  told(); if (mode === 'ground') lay();
+}
+addEventListener('online', () => { if (line.length) deliver() });
+
+/* ---------- the page at its own address: nothing is stored online. This phone remembers the stars, and the words only until they have been handed over ---------- */
+const store = Promise.resolve(null);
+function keepHere() { try { localStorage.setItem('merry-christmas', JSON.stringify(gifts.map(x => ({ id: x.id, gift: x.out ? '' : x.gift, at: x.at })))) } catch (e) {} }
+{ let list = []; try { list = JSON.parse(localStorage.getItem('merry-christmas') || '[]') } catch (e) {} able = false; sharing = typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches; arrive(list.filter(x => x && x.id).map(x => ({ id: String(x.id), gift: String(x.gift || ''), name: '', at: Number(x.at) || 0 }))) }
+
+/* ---------- a finger turns the tree ---------- */
+sky.addEventListener('pointerdown', e => { if (mode === 'write') return shut(); hand = { x: e.clientX, at: e.timeStamp, x0: e.clientX, y0: e.clientY }; sky.setPointerCapture(e.pointerId) });
+sky.addEventListener('pointermove', e => { if (!hand) return; const dx = e.clientX - hand.x, dt = max(8, e.timeStamp - hand.at) / 1000; spin -= dx * .0075; twist = clamp(-dx * .0075 / dt, -5, 5); hand = { ...hand, x: e.clientX, at: e.timeStamp }; if (abs(e.clientX - hand.x0) > 6) face = null; stale = true });
+sky.addEventListener('pointercancel', () => { hand = null });
+sky.addEventListener('pointerup', e => {
+  const tap = hand && hypot(e.clientX - hand.x0, e.clientY - hand.y0) < 6; hand = null; if (!tap || !owner || mode !== 'ground' && mode !== 'sky') return; const r = main.getBoundingClientRect(); let d = 34, at = -1;
+  seats.slice(0, min(wishes, gifts.length)).forEach((p, i) => { const k = hypot(p.X + r.x - e.clientX, p.Y + r.y - e.clientY); if (k < d) { d = k; at = i } }); if (at >= 0) mode === 'sky' ? read(at) : lookAt(at);
+});
+
+/* ---------- begin ---------- */
+const to = document.documentElement.dataset.to; if (to) { $('to').textContent = to + '에게'; $('to').hidden = false }
+new ResizeObserver(() => { fit(); stale = true }).observe(main); calm.addEventListener('change', () => { stale = true }); fit(); lay(); requestAnimationFrame(tick);
+run(2200, t => { birth = t }, straight); const penned = (text, ms) => Promise.race([document.fonts.load('80px "Nanum Pen Script"', text), new Promise(r => setTimeout(r, ms))]).catch(() => 0);
+penned('Merry Christmas', 9000).then(() => { inked = true; makeTitle(); run(2400, t => { ink = t }, straight) });
+}
+</script>
+</body>
+</html>
