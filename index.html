@@ -90,14 +90,21 @@ background:var(--mark) 0 100%/18px 18px no-repeat,var(--mark) 100% 100%/18px 18p
 #paper::before{content:'';position:absolute;inset:-9.5px;pointer-events:none;background:var(--mark) 0 0,var(--mark) 100% 0,var(--mark) 0 100%,var(--mark) 100% 100%;background-size:18px 18px;background-repeat:no-repeat}
 #paper::after{content:'';position:absolute;left:50%;top:-20px;width:38px;height:38px;translate:-50% 0;pointer-events:none;opacity:0;transition:opacity .5s;filter:drop-shadow(0 0 7px rgba(255,146,126,.95));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l3.700 9.100 9.800.700-7.500 6.300 2.400 9.500L16 23.400l-8.400 5.200 2.400-9.500-7.500-6.300 9.800-.700z' fill='%233b334f' stroke='%23ffd9cc' stroke-width='1.100' stroke-linejoin='round'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='16' cy='3' r='1.500'/%3E%3Ccircle cx='29.500' cy='12.800' r='1.500'/%3E%3Ccircle cx='24.400' cy='28.600' r='1.500'/%3E%3Ccircle cx='7.600' cy='28.600' r='1.500'/%3E%3Ccircle cx='2.500' cy='12.800' r='1.500'/%3E%3Ccircle cx='16' cy='17' r='1.800'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
 #mailroom.full #paper::after{opacity:1}
-#letter{--t:0px;--b:0px;-webkit-mask-image:linear-gradient(transparent calc(var(--t)*.4),#000 var(--t),#000 calc(100% - var(--b)),transparent);mask-image:linear-gradient(transparent calc(var(--t)*.4),#000 var(--t),#000 calc(100% - var(--b)),transparent);max-height:calc(var(--h) - 156px);padding:24px 24px 26px;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;outline:0;text-align:left;pointer-events:auto;scrollbar-width:thin;scrollbar-color:rgba(255,220,205,.4) transparent}
+#letter{--t:0px;--b:0px;--s:0px;--e:1;-webkit-mask-image:linear-gradient(transparent calc(var(--t)*.65),#000 var(--t),#000 calc(100% - var(--s) - var(--b)),rgba(0,0,0,var(--e)) calc(100% - var(--s)),transparent calc(100% - var(--s)));mask-image:linear-gradient(transparent calc(var(--t)*.65),#000 var(--t),#000 calc(100% - var(--s) - var(--b)),rgba(0,0,0,var(--e)) calc(100% - var(--s)),transparent calc(100% - var(--s)));max-height:min(var(--rows,9999px),calc(var(--h) - 156px));padding:24px 24px 26px;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;outline:0;text-align:left;pointer-events:auto;scrollbar-width:thin;scrollbar-color:rgba(255,220,205,.4) transparent}
 #letter.up{--t:46px}
-#letter.more{--b:56px}
+#letter.more{--b:58px;--s:38px;--e:.12;cursor:default}
+/* three stars point down while there is more to read, in a strip of their own under the words */
+.long #letter{padding-bottom:44px}
+#onward{position:absolute;left:50%;bottom:11px;width:34px;height:22px;translate:-50% 0;pointer-events:none;opacity:0;transition:opacity .4s;filter:drop-shadow(0 0 6px rgba(255,146,126,.95));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24'%3E%3Cpath d='M5 6l13 12L31 6' fill='none' stroke='%23ffd9cc' stroke-width='1.400'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='5' cy='6' r='2.100'/%3E%3Ccircle cx='18' cy='18' r='2.400'/%3E%3Ccircle cx='31' cy='6' r='2.100'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.full .more+#onward{opacity:1;transition:opacity 1s 4s;animation:nod 1.8s ease-in-out infinite}
+@keyframes nod{50%{translate:-50% 5px}}
 #lines{min-height:7.5em;font-size:clamp(26px,7.1vw,33px);line-height:1.5;white-space:pre-line;background:linear-gradient(transparent calc(100% - 1px),rgba(255,226,212,.2) 0) 0 -.18em/100% 1.5em}
+/* lone letters such as those of a laugh stand far apart and small in this font, so they move closer */
+.jamo{font-size:1.22em;line-height:0;letter-spacing:-.3em;margin:0 .3em 0 -.18em}
 .ln{display:block;width:fit-content;max-width:100%;clip-path:inset(-20% 104% -20% -6%)}
 #lines.on .ln{clip-path:inset(-20% -6% -20% -6%)}
 #lines.done .ln{clip-path:none;transition:none!important}
-.wide #letter{max-height:calc(var(--h) - 112px)}
+.wide #letter{max-height:min(var(--rows,9999px),calc(var(--h) - 112px))}
 #fold{opacity:0;transition:opacity .5s,background .2s,border-color .2s}
 #mailroom.full #fold{opacity:1}
 #turns{gap:2px 6px;color:var(--soft);font-size:25px}
@@ -148,7 +155,7 @@ background:var(--mark) 0 100%/18px 18px no-repeat,var(--mark) 100% 100%/18px 18p
     </div>
   </section>
   <section id="mailroom" class="off" role="dialog" aria-modal="true" aria-label="편지">
-    <div id="paper"><div id="letter" tabindex="0"><p id="lines"></p></div></div>
+    <div id="paper"><div id="letter" tabindex="0"><p id="lines"></p></div><i id="onward"></i></div>
     <button id="fold" class="btn" type="button">편지 접기</button>
   </section>
   <button id="post" class="box" type="button" aria-label="트리에 걸린 편지 열기" hidden></button>
@@ -248,7 +255,7 @@ const BOXES = [{ x: -.41, z: .12, w: .108, h: .78, yaw: .55, c: 'mint' }, { x: -
 /* ---------- where everything stands ---------- */
 let skyline = new Float32Array(1), W = 0, H = 0, D = 1, tall = true, S = 1, cx = 0, base = 0, shore = 0, dust, land, title = null, twinkles = [], formX = 0, formY = 0;
 let ink = 0, form = 0, grow = 0, home = 1, cam = 0, lean = 0, dim = 0, birth = 0, spin = 0, twist = .15, glow = 0, chosen = 2, T = 0, wishes = 0, picked = -1, tilt = 0, lite = 0, comet = null, sparks = [], bits = [], rings = [], meteors = [], act = 0, pose = 0, beat = 1, flash = 0, core = [0, 0], step = .016;
-const LETTER = ('' || (/[?&]letter\b/.test(location.search) ? '정아에게\n\n여기에 편지가 들어가요.\n보내 주는 글이 이 자리에\n손글씨로 한 줄씩 적혀요.\n\n메리 크리스마스!' : '')).trim();
+const LETTER = new TextDecoder().decode(Uint8Array.from(atob('66mU66asIO2BrOumrOyKpOuniOyKpH4KCuygleyVhOyVvCwg64KYIOuvvOq4sOyVvCEK7Yq466as7JeQIOuLrOumsCDtjrjsp4Drpbwg7LC+7JWY64SkISEKCuutkOudvOuPhCDtlbTso7zqs6Ag7Iu27JeI64qU642wLCDsmKTripgg65SxIOydtOufsCDqsbgg7ZW07KO86rOgIOyLtuuLpOuKlCDsg53qsIHsnbQg64Ks7KeAIOutkOyVvC4uCuq3uOuemOyEnCDqt7jrg6Ug67CU66GcIOunjOuTpOyWtOu0pOyWtC4K66y866GgIOuCtOqwgCDri6Qg66eM65OgIOqxtCDslYTri4jqs6Ag7YG066Gc65Oc6rCAIOuLpCDtlbTso7zquLQg7ZaI7KeA66eMIOOFjuOFjgrslrTsqIzrk6B+IO2BrOumrOyKpOuniOyKpOyXkCDqsJnsnbQg66q7IOyeiOuKlCDqsowg7JWE7Ims7JuM7IScIOydtOufsCDqsbDrnbzrj4Qg7ZW067SQLgoK7YGs66as7Iqk66eI7Iqk66W8IOyXrOyekOy5nOq1rOuekSDrs7Trgrgg7KCB7J20IO2VnCDrsojrj4Qg7JeG7Ja07IScLCDrhIjrnpEg7IKs6reA66m07IScIOyCrOyLpCDsmKztlbQg7YGs66as7Iqk66eI7Iqk66W8IOq4sOuMgO2WiOyXiOuKlOuNsH4g662QLCwg7KKL7J2AIOqxsCDrqLnqs6Ag7JiI7IGcIOqxsCDrs7Trn6wg6rCA6rOgIOyLtuyXiOuKlOuNsCwg7Jes64qQIOuVjOyymOufvCDripgg7ZWY642YIOqyg+unjCDtlbTshJwg66+47JWI7ZWY6rOgIOyVhOyJrOyatCDrp4jsnYzsnbQg7LukLgrrrLzroaAg7KKL7J2AIOuniOydjOuPhCDsnojsp4Drp4wuLn4K6re4656Y7IScIOuLpOydjCDtgazrpqzsiqTrp4jsiqTsl5DripQg64K06rCAIOuNlCDsl7Tsi6ztnogg7KSA67mE7ZW07IScLCDsoovsnYAg6rGwIOuoueydtOqzoCDsmIjsgZwg6rGwIOuztOufrCDqsIgg7IiYIOyeiOuPhOuhnSDrhbjroKXtlbTrs7zqsox+Cgrsp6fsnYAg7Y647KeA7KeA66eMIOydveyWtOykmOyEnCDqs6Drp5nqs6AhIO2OuOyngCDssL7slYTspJjshJwg6rOg66eI7JuMIQrsgqzrnpHtlbQhIQrtkbkg7Ims64uk6rCAIO2VnCDsgrQg642UIOuoueqzoCDrs7TsnpAh'), c => c.charCodeAt(0)));
 const post = { star: null, on: 0, lift: 0, flap: 0, pull: 0, sink: 0, read: 0, nod: 0, seen: false, bare: false, X: 0, Y: 0, W: 0, sheet: [0, 0, 1, 1] };
 const spotOf = () => {
   const top = max(34, H * .062), low = max(H * .55, min(H * .7, H - 212 - clamp(W * .13, 46, 78)) - 8), s = tall ? min(W * 1.03, (low - top) / 1.035) : min(H * .8, W * .56);
@@ -565,23 +572,39 @@ function grown(t) {
   paper.style.transform = 'translate(' + (x + m.x - r.x - r.width / 2) * (1 - t) + 'px,' + (y + m.y - r.y - r.height / 2) * (1 - t) + 'px) scale(' + mix(w / r.width, 1, t) + ',' + mix(h / r.height, 1, t) + ')';
 }
 /* where the letter goes on above or below, it fades out */
-const more = () => { sheet.classList.toggle('more', sheet.scrollHeight - sheet.clientHeight - sheet.scrollTop > 8); sheet.classList.toggle('up', sheet.scrollTop > 6) }, whole = () => { clearTimeout(ends); prose.className = 'done'; more() };
+const more = () => { sheet.classList.toggle('more', sheet.scrollHeight - sheet.clientHeight - sheet.scrollTop > 24); sheet.classList.toggle('up', sheet.scrollTop > 6) }, whole = () => { clearTimeout(ends); prose.className = 'done'; more() };
+/* plain text, only a run of lone letters (a laugh, a sob) gets a wrapper of its own */
+const inkIn = (e, text) => { e.textContent = ''; text.split(/([\u3131-\u3163]{2,})/).forEach((part, i) => { if (!part) return; if (i % 2) { const j = document.createElement('span'); j.className = 'jamo'; j.textContent = part; e.append(j) } else e.append(part) }) };
+/* where the lines break on this screen; an empty list is an empty line */
+function rowsOf() {
+  const rows = []; prose.textContent = '';
+  for (const row of LETTER.split('\n')) {
+    if (!row.trim()) { rows.push([]); continue } const p = document.createElement('div'); let was = null; prose.append(p);
+    for (const w of row.trim().split(/\s+/)) { const s = document.createElement('span'); inkIn(s, w); p.append(s, ' '); if (s.offsetTop !== was) { rows.push([]); was = s.offsetTop } rows[rows.length - 1].push(w) }
+  }
+  return rows;
+}
+/* a letter longer than the screen is cut under a written line, which fades, so that a gap is not taken for the end */
+function measure() {
+  prose.className = ''; paper.classList.remove('long'); sheet.style.removeProperty('--rows'); inkIn(prose, LETTER);
+  if (sheet.scrollHeight - sheet.clientHeight > 8) {
+    paper.classList.add('long'); const rows = rowsOf(), high = parseFloat(getComputedStyle(prose).lineHeight), top = parseFloat(getComputedStyle(sheet).paddingTop); inkIn(prose, LETTER);
+    let n = Math.floor((sheet.clientHeight - top - 38) / high); while (n > 3 && n <= rows.length && !rows[n - 1].length) n--; sheet.style.setProperty('--rows', round(top + n * high + 38) + 'px');
+  }
+  more();
+}
 /* the words appear as if a pen were writing them: every line is uncovered from left to right, and a touch shows them all */
 function pen() {
-  prose.className = ''; prose.textContent = LETTER; if (calm.matches) return whole(); const rows = []; prose.textContent = '';
-  for (const row of LETTER.split('\n')) {      /* first see where the lines break on this screen */
-    if (!row.trim()) { rows.push([]); continue } const p = document.createElement('div'); let was = null; prose.append(p);
-    for (const w of row.trim().split(/\s+/)) { const s = document.createElement('span'); s.textContent = w; p.append(s, ' '); if (s.offsetTop !== was) { rows.push([]); was = s.offsetTop } rows[rows.length - 1].push(w) }
-  }
+  if (calm.matches) { inkIn(prose, LETTER); return whole() } const rows = rowsOf(); prose.className = '';
   const speed = min(52, 16000 / LETTER.length); let at = 100; prose.textContent = '';
-  for (const r of rows) { const text = r.join(' '), s = document.createElement('span'), ms = text ? max(260, text.length * speed) : 180; s.className = 'ln'; s.textContent = text || '\u00a0'; s.style.transition = 'clip-path ' + round(ms) + 'ms linear ' + round(at) + 'ms'; prose.append(s); at += ms + 60 }
+  for (const r of rows) { const text = r.join(' '), s = document.createElement('span'), ms = text ? max(260, text.length * speed) : 180; s.className = 'ln'; inkIn(s, text || '\u00a0'); s.style.transition = 'clip-path ' + round(ms) + 'ms linear ' + round(at) + 'ms'; prose.append(s); at += ms + 60 }
   void prose.offsetWidth; prose.className = 'on'; more(); ends = setTimeout(whole, at + 200);
 }
 async function openLetter() {
   if (mode !== 'ground' && mode !== 'sky' || !post.star || post.on < 1) return; back = mode; mode = 'busy'; post.seen = true; try { localStorage.setItem('merry-christmas-letter', print) } catch (e) {}
   wake(); chime([79, 84, 88, 91], .08, .16); if (!score.length) play(last = 0, 2.6); $(back === 'sky' ? 'above' : 'ground').classList.add('off'); run(800, t => { post.read = t }); await run(1000, t => { post.lift = t }, straight);
   chime([88, 91, 96, 100], .05, .14); burst(W / 2, post.Y - post.W * .3, S * .3, 26, false); await run(460, t => { post.flap = t }); await run(620, t => { post.pull = t }, out); await penned(LETTER, 1500);
-  prose.className = ''; prose.textContent = LETTER; prose.style.color = 'transparent'; room.classList.remove('off'); sheet.scrollTop = 0; more(); grown(0); post.bare = true; run(560, t => { post.sink = t }); await run(560, grown);
+  measure(); prose.style.color = 'transparent'; room.classList.remove('off'); sheet.scrollTop = 0; more(); grown(0); post.bare = true; run(560, t => { post.sink = t }); await run(560, grown);
   prose.style.color = ''; room.classList.add('full'); pen(); mode = 'letter'; sheet.focus({ preventScroll: true });
 }
 async function foldLetter() {
@@ -591,7 +614,7 @@ async function foldLetter() {
 }
 $('post').onclick = openLetter; $('post').onpointerenter = () => { if (!calm.matches) run(700, t => { post.nod = sin(t * PI) }, straight) }; $('fold').onclick = foldLetter;
 sheet.addEventListener('scroll', () => { if (prose.className === 'on') whole(); more() }); sheet.addEventListener('pointerdown', () => { if (prose.className === 'on') whole() });
-addEventListener('resize', () => { if (mode === 'letter') { prose.textContent = LETTER; whole() } });      /* a turned phone breaks the lines elsewhere */
+sheet.addEventListener('click', e => { if (sheet.classList.contains('more') && e.clientY > sheet.getBoundingClientRect().bottom - 48) sheet.scrollBy({ top: sheet.clientHeight - 130, behavior: calm.matches ? 'auto' : 'smooth' }) });      /* a tap on the arrow turns to the next part */
 
 /* ---------- the letters become a star, the star climbs, the stars join into the tree ---------- */
 $('write').addEventListener('submit', async e => {
@@ -667,9 +690,14 @@ function told() {      /* where the gift is now, in one line */
   $('sent').textContent = { going: '보낸 사람에게 전하는 중이에요', gone: owner ? '나만 볼 수 있게 간직했어요' : '이 페이지를 보낸 사람에게 전했어요', lost: navigator.onLine === false ? '인터넷이 끊겼어요. 다시 연결되면 보낼게요.' : '아직 전하지 못했어요' }[state] || '';
   $('retry').hidden = $('copy').hidden = !lost; $('again').hidden = lost; $('copy').textContent = sharing ? '메시지로 보내기' : '선물 복사하기'; seat(); clue();
 }
-/* a moment after the gift has arrived, the same line points to the letter */
+/* a moment after the gift has arrived, the same line hints at the tree, so that the letter is there to be found; much later it says so outright */
 let clues = 0;
-function clue() { const n = ++clues; if (!LETTER || post.seen || state !== 'gone' || mode !== 'sky') return; nap(4200).then(() => { if (n !== clues || post.seen || mode !== 'sky') return; $('sent').classList.add('turn'); nap(350).then(() => { if (n === clues) $('sent').textContent = '트리에 걸린 편지도 열어 보세요'; $('sent').classList.remove('turn'); seat() }) }) }
+function clue() {
+  const n = ++clues, over = () => n !== clues || post.seen || mode !== 'sky'; if (!LETTER || post.seen || state !== 'gone' || mode !== 'sky') return;
+  for (const [ms, text] of [[4200, '트리에 뭔가 걸려 있어요'], [17000, '트리에 걸린 편지를 눌러 보세요']]) setTimeout(() => {
+    if (over()) return; $('sent').classList.add('turn'); setTimeout(() => { if (!over()) { $('sent').textContent = text; seat() } $('sent').classList.remove('turn') }, 350);
+  }, ms);
+}
 /* should the mail not go through, the words can still go into a message: the phone's own share sheet where the page may open it, otherwise the clipboard */
 const unsent = () => gifts.filter(x => x.gift && !x.out), wishText = () => '받고 싶은 선물: ' + (unsent().length ? unsent() : gifts.filter(x => x.gift)).map(x => x.gift).join(', ');
 const handed = () => { for (const x of gifts) x.out = true; line.length = 0; keepHere() };
@@ -724,7 +752,7 @@ let news = false;      /* true once a gift was sent from the lake, so that the l
 function lay() {
   const n = gifts.length, late = line.length && state === 'lost', old = gifts.some(x => x.gift && !x.out && !x.go); $('look').hidden = !(owner ? n : late || old); $('look').textContent = owner ? '별 열어 보기' : late ? '다시 보내기' : '적은 선물 보내기';
   $('lead').textContent = owner && n ? '별 ' + n + '개가 떠 있어요' : wishes ? '상자를 열면 별을 하나 더 띄울 수 있어요' : '상자를 열고 받고 싶은 선물을 적어 주세요';
-  $('lock').textContent = late ? '아직 전하지 못한 별이 있어요. 인터넷이 돌아오면 다시 보낼게요.' : news && state === 'going' ? '보낸 사람에게 전하는 중이에요' : news && state === 'gone' ? '이 페이지를 보낸 사람에게 전했어요' : LETTER && !post.seen && wishes ? '트리에 편지가 하나 걸려 있어요' : Sound ? (matchMedia('(pointer: coarse)').matches ? '휴대폰 ' : '') + '소리를 켜면 오르골도 울려요' : '';
+  $('lock').textContent = late ? '아직 전하지 못한 별이 있어요. 인터넷이 돌아오면 다시 보낼게요.' : news && state === 'going' ? '보낸 사람에게 전하는 중이에요' : news && state === 'gone' ? '이 페이지를 보낸 사람에게 전했어요' : LETTER && !post.seen && wishes ? '트리에 뭔가 걸려 있어요' : Sound ? (matchMedia('(pointer: coarse)').matches ? '휴대폰 ' : '') + '소리를 켜면 오르골도 울려요' : '';
 }
 const fold = () => run(700, t => { grow = min(grow, 1 - t) }).then(() => run(900, t => { form = min(form, 1 - t) }));
 async function stand() { if (form > 0 || !wishes) return; route(seats[0]); await run(2000, t => { form = max(form, t) }, straight); await run(2600, t => { grow = max(grow, t) }); if (grow >= 1 && mode !== 'show') hang() }
@@ -768,7 +796,7 @@ sky.addEventListener('pointerup', e => {
 
 /* ---------- begin ---------- */
 const to = document.documentElement.dataset.to; if (to) { $('to').textContent = to + '에게'; $('to').hidden = false }
-new ResizeObserver(() => { fit(); stale = true }).observe(main); calm.addEventListener('change', () => { stale = true }); fit(); lay(); requestAnimationFrame(tick);
+new ResizeObserver(() => { fit(); stale = true; if (mode === 'letter') { measure(); whole() } }).observe(main); calm.addEventListener('change', () => { stale = true }); fit(); lay(); requestAnimationFrame(tick);
 run(2200, t => { birth = t }, straight); const penned = (text, ms) => Promise.race([document.fonts.load('80px "Nanum Pen Script"', text), new Promise(r => setTimeout(r, ms))]).catch(() => 0);
 penned('Merry Christmas', 9000).then(() => { inked = true; makeTitle(); run(2400, t => { ink = t }, straight).then(() => $('to').classList.add('on')) });
 }
