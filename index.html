@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-to="">
+<html lang="ko" data-to="정아">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -45,7 +45,15 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 28px}
 
 .box{position:absolute;padding:0;border:0;background:none;cursor:pointer}
-#to{position:absolute;font-size:32px;color:var(--coral)}
+#to{position:absolute;font-size:36px;line-height:1.1;white-space:nowrap;color:var(--coral);text-shadow:0 0 18px rgba(255,146,126,.55);clip-path:inset(-20% 105% -20% -10%);transition:opacity .4s}
+#to.on{clip-path:inset(-20% -10% -20% -10%);transition:clip-path 1s cubic-bezier(.4,0,.3,1),opacity .4s}
+.writing #to{opacity:0}
+#tone{position:absolute;right:4px;top:4px;z-index:2;display:grid;place-items:center;width:48px;height:48px;padding:0}
+#tone svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round}
+#tone circle{fill:#fff;stroke:none}
+#tone .cut,#tone[aria-pressed=true] .cut{display:none}
+#tone[aria-pressed=false] .cut{display:block}
+#tone[aria-pressed=false] .tune{opacity:.4}
 #low{position:absolute;left:0;right:0;bottom:0;padding:0 18px 16px;display:grid;justify-items:center;gap:8px;transition:opacity .4s}
 #lead{font-size:clamp(23px,7.2vw,29px);text-wrap:balance}
 #look{margin:8px 0}
@@ -117,6 +125,7 @@ background:var(--mark) 0 100%/18px 18px no-repeat,var(--mark) 100% 100%/18px 18p
       <div id="next" class="row off"><button id="copy" class="btn" type="button" hidden>선물 복사하기</button><button id="retry" class="btn" type="button" hidden>다시 보내기</button><div class="row"><button id="again" class="btn" type="button">하나 더 적기</button><button id="toss" class="bare" type="button" hidden>지우기</button><button id="down" class="bare" type="button">내려가기</button></div></div>
     </div>
   </section>
+  <button id="tone" class="bare" type="button" aria-pressed="true" aria-label="오르골 소리"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="tune"><path d="M11 23V9.500L24 6.500V20"/><circle cx="8.600" cy="23.200" r="2.900"/><circle cx="21.600" cy="20.200" r="2.900"/><circle cx="11" cy="9.500" r="1.300"/><circle cx="24" cy="6.500" r="1.300"/></g><path class="cut" d="M5 5L27 27"/></svg></button>
 </main>
 <div role="status"><div id="strip" hidden><span id="say"></span><button id="back" class="btn" type="button">되돌리기</button></div></div>
 <script>
@@ -197,12 +206,20 @@ function route(from) {
 /* the first gift is the star on top, the next ones hang on the branches */
 const seats = [tree[TOP], ...tree.filter(p => p.kind === 'orb').sort((a, b) => abs(a.y - .42) - abs(b.y - .42)), ...tree.filter(p => p.kind === 'star' && p.r > .1)];
 tree.forEach(p => { p.seat = -1 }); seats.forEach((p, i) => { p.seat = i }); route(seats[0]);
+/* or the light arrives by any other rule, such as from the ground up */
+const routeBy = f => { tree.forEach(p => { p.t = clamp(f(p), 0, .96) }); lines.forEach(e => { e.l = max(.03, abs(e.a.t - e.b.t)) }) };
+/* on the way to the tree the stars can stand in the shape of a heart: hx and hy from its middle, hu: how far round from the tip */
+const crowd = tree.filter(p => p.kind !== 'dust' && p.kind !== 'top'), walk = []; let rim = [];
+{ let sum = 0, was = null; for (let i = 0; i <= 720; i++) { const t = PI + i / 720 * TAU, x = 16 * Math.pow(sin(t), 3) / 39, y = (13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t) + 2.5) / 39; if (was) sum += hypot(x - was[0], y - was[1]); walk.push([x, y, sum]); was = [x, y] } walk.forEach(q => { q[2] /= sum }) }
+const heartAt = u => { let a = 0, b = 720; while (b - a > 1) { const m = a + b >> 1; walk[m][2] <= u ? a = m : b = m } const k = span(u, walk[a][2], walk[b][2]); return [mix(walk[a][0], walk[b][0], k), mix(walk[a][1], walk[b][1], k)] };
+{ const n = crowd.length, rows = [[1, round(n * .52)], [.76, round(n * .3)]], places = []; rows.push([.5, n - rows[0][1] - rows[1][1]]); for (const [size, many] of rows) for (let i = 0; i < many; i++) { const u = (i + .5) / many, [x, y] = heartAt(u); places.push({ x: x * size, y: (y + .05) * size - .05, u, size }) }
+  const turn = (x, y) => Math.atan2(y, x); places.sort((a, b) => turn(a.x, a.y) - turn(b.x, b.y)); crowd.slice().sort((a, b) => turn(cos(a.a) * a.r, a.y - .42) - turn(cos(b.a) * b.r, b.y - .42)).forEach((p, i) => { const q = places[i]; p.hx = q.x; p.hy = q.y; p.hu = q.u; p.edge = q.size; p.go = i * 2.39996 }); rim = crowd.filter(p => p.edge === 1).sort((a, b) => a.hu - b.hu) }
 
 const BOXES = [{ x: -.41, z: .12, w: .108, h: .78, yaw: .55, c: 'mint' }, { x: -.215, z: .42, w: .125, h: .62, yaw: -.4, c: 'gold' }, { x: .005, z: .62, w: .142, h: .74, yaw: .46, c: 'coral' }, { x: .225, z: .4, w: .114, h: .96, yaw: -.52, c: 'ice' }, { x: .415, z: .14, w: .112, h: .6, yaw: .34, c: 'gold' }].map(b => ({ ...b, open: 0, hop: 0, X: 0, Y: 0, W: 0 }));
 
 /* ---------- where everything stands ---------- */
 let skyline = new Float32Array(1), W = 0, H = 0, D = 1, tall = true, S = 1, cx = 0, base = 0, shore = 0, dust, land, title = null, twinkles = [], formX = 0, formY = 0;
-let ink = 0, form = 0, grow = 0, home = 1, cam = 0, lean = 0, dim = 0, birth = 0, spin = 0, twist = .15, glow = 0, chosen = 2, T = 0, wishes = 0, picked = -1, tilt = 0, lite = 0, comet = null, sparks = [], bits = [], rings = [], meteors = [];
+let ink = 0, form = 0, grow = 0, home = 1, cam = 0, lean = 0, dim = 0, birth = 0, spin = 0, twist = .15, glow = 0, chosen = 2, T = 0, wishes = 0, picked = -1, tilt = 0, lite = 0, comet = null, sparks = [], bits = [], rings = [], meteors = [], act = 0, pose = 0, beat = 1, flash = 0, core = [0, 0], step = .016;
 const spotOf = () => {
   const top = max(34, H * .062), low = max(H * .55, min(H * .7, H - 212 - clamp(W * .13, 46, 78)) - 8), s = tall ? min(W * 1.03, (low - top) / 1.035) : min(H * .8, W * .56);
   return { x: cx, y: mix(tall ? top + (low - top - s * 1.035) * .6 + s : H * .5 + s * .49, base, home), s: mix(s, S, home) };
@@ -210,6 +227,9 @@ const spotOf = () => {
 /* where a point of the tree belongs right now */
 const goal = (p, at) => { const q = p.a + spin, z = sin(q) * p.r, k = FAR / (FAR - z); return [at.x + cos(q) * p.r * k * at.s, at.y - ((p.y - EYE) * k + EYE) * at.s, z] };
 
+/* no star may stand close to the name: one dot above the first letter would turn it into another name */
+let zone = [0, 0, 0, 0];
+const quiet = (x, y) => x > zone[0] && x < zone[2] && y > zone[1] && y < zone[3];
 function makeSky() {
   const h = H * 1.75, K = 5; dust = canvas(W * D, h * D); const q = dust.getContext('2d'); q.scale(D, D); seed = 77;
   const A = [-W * .12, H * 1.46], B = [W * 1.12, H * .06], L = hypot(B[0] - A[0], B[1] - A[1]), nx = -(B[1] - A[1]) / L, ny = (B[0] - A[0]) / L, big = clamp(max(W, H) * .8, 300, 900), way = (t, off) => { const o = off + sin(t * 7) * big * .03; return [mix(A[0], B[0], t) + nx * o, mix(A[1], B[1], t) + ny * o] };
@@ -219,10 +239,10 @@ function makeSky() {
   for (let i = 0; i < 520; i++) { const t = rnd(); cloud(t, sin(t * 9) * big * .03 + bell() * big * .05, big * (.01 + rnd() * .03), (k, d) => { veil[k] *= 1 - d * .13 }) }
   for (let k = 0; k < veil.length; k++) { for (let n = 0; n < 3; n++) im.data[k * 4 + n] = sum[k * 3 + n] * veil[k] + rnd(); im.data[k * 4 + 3] = 255 } m.putImageData(im, 0, 0);
   q.imageSmoothingQuality = 'high'; q.drawImage(mist, 0, 0, W, h);
-  const n = W * h / 400; for (let i = 0; i < n; i++) { const milky = i % 5 < 3, [x, y] = milky ? way(rnd(), bell() * big * .2) : [rnd() * W, rnd() * h], m = Math.pow(rnd(), 6); q.globalAlpha = (milky ? .14 + rnd() * .36 : .16 + rnd() * .4) + m * .35; q.fillStyle = ['#fff', '#cfdcff', '#cfdcff', '#ffe9cf'][i % 4]; q.beginPath(); q.arc(x, y, .34 + rnd() * .22 + m * .5, 0, TAU); q.fill() }
+  const n = W * h / 400; for (let i = 0; i < n; i++) { const milky = i % 5 < 3, [x, y] = milky ? way(rnd(), bell() * big * .2) : [rnd() * W, rnd() * h], m = Math.pow(rnd(), 6); q.globalAlpha = (milky ? .14 + rnd() * .36 : .16 + rnd() * .4) + m * .35; q.fillStyle = ['#fff', '#cfdcff', '#cfdcff', '#ffe9cf'][i % 4]; const r = .34 + rnd() * .22 + m * .5; if (quiet(x, y - H * .75)) continue; q.beginPath(); q.arc(x, y, r, 0, TAU); q.fill() }
   /* a whisper of grain keeps the dark blue from breaking into stripes */
   const s = canvas(128, 128), p = s.getContext('2d'), dots = p.createImageData(128, 128); for (let i = 0; i < dots.data.length; i += 4) { dots.data[i] = dots.data[i + 1] = dots.data[i + 2] = 255; dots.data[i + 3] = rnd() * 7 } p.putImageData(dots, 0, 0); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.fillStyle = q.createPattern(s, 'repeat'); q.fillRect(0, 0, dust.width, dust.height);
-  twinkles = []; for (let i = 0; i < clamp(W * H / 9000, 40, 130); i++) twinkles.push({ x: rnd() * W, y: rnd() * h, w: 5 + Math.pow(rnd(), 3) * 12, ph: rnd() * TAU, sp: .4 + rnd() * 1.5, c: ['ice', 'white', 'ice', 'gold'][i % 4] });
+  twinkles = []; for (let i = 0; i < clamp(W * H / 9000, 40, 130); i++) twinkles.push({ x: rnd() * W, y: rnd() * h, w: 5 + Math.pow(rnd(), 3) * 12, ph: rnd() * TAU, sp: .4 + rnd() * 1.5, c: ['ice', 'white', 'ice', 'gold'][i % 4] }); twinkles = twinkles.filter(s => !quiet(s.x, s.y - H * .75));
 }
 function makeLand() {
   const y0 = S * .5, h = H * 1.3 - shore + y0; skyline = new Float32Array(W + 5); land = canvas(W * D, h * D); const q = land.getContext('2d'); q.scale(D, D); seed = 5;
@@ -236,10 +256,10 @@ let inked = false;      /* the pen letters can only be traced once the font is h
 /* the words sit under the tree, or higher when there are many of them on a small screen */
 const seat = () => { $('words').style.top = min(H * .7, H - $('words').offsetHeight - 14) + 'px' };
 function makeTitle() {
-  seed = 9; let px = tall ? min(W * .212, H * .122, 138) : min(W * .125, H * .25, 190), x0 = max(44, W * .06), y0 = tall ? H * .115 : H * .27, all = [], links = []; if (inked) px *= min(1, (tall ? W - 36 : cx - S * .4 - x0) / inkWidth(tall ? 'Merry Christmas' : 'Christmas', px));
+  seed = 9; let px = tall ? min(W * .212, H * .122, 138) : min(W * .125, H * .25, 190), x0 = max(44, W * .06), y0 = tall ? H * .115 + ($('to').hidden ? 0 : 16) : H * .27, all = [], links = []; if (inked) px *= min(1, (tall ? W - 36 : cx - S * .4 - x0) / inkWidth(tall ? 'Merry Christmas' : 'Christmas', px));
   if (inked) (tall ? [['Merry Christmas', cx, y0]] : [['Merry', 0, y0], ['Christmas', 0, y0 + px * .72]]).forEach(([t, x, y]) => { const l = lettering(t, px, max(4.4, px * .052)), from = all.length; l.beads.forEach(([a, b]) => all.push([(tall ? x : x0 + l.w / 2) + a, y + b])); l.links.forEach(([a, b]) => links.push([a + from, b + from])) });
   title = { px, links, beads: all.map(([x, y]) => ({ x, y, d: span(x, tall ? 0 : x0, tall ? W : x0 + px * 2.6) * .7 + rnd() * .3, w: 5 + px * .032 + rnd() * 2, ph: rnd() * TAU, fx: rnd() * W, fy: rnd() * H * .6 })) };
-  const to = $('to').style; to.left = tall ? '0' : x0 + 6 + 'px'; to.right = tall ? '0' : 'auto'; to.top = y0 - px * .5 - 34 + 'px';
+  const to = $('to').style, big = tall ? clamp(px * .44, 34, 60) : clamp(px * .36, 34, 66), up = max(8, y0 - px * .5 - big * 1.06 - (tall ? 0 : 6)); to.fontSize = big + 'px'; to.left = tall ? '50%' : x0 + 8 + 'px'; to.translate = tall ? '-50%' : 'none'; to.top = up + 'px'; const wide = $('to').offsetWidth, left = tall ? (W - wide) / 2 : x0 + 8; zone = wide ? [left - 14, up - 12, left + wide + 14, up + big * 1.1 + 10] : [0, 0, 0, 0];
   main.classList.toggle('wide', !tall); main.style.setProperty('--x', x0 + 8 + 'px'); main.style.setProperty('--y', (tall ? H * .36 : y0 + px * 1.32) + 'px'); main.style.setProperty('--cut', cx - S * .46 + 'px'); seat();
 }
 const mouth = b => b.Y - b.W * b.h;
@@ -251,24 +271,31 @@ function fit(again) {
   const b = main.getBoundingClientRect(); if (!b.width || !again && W === round(b.width) && (H === round(b.height) || document.activeElement === $('gift'))) return;      /* a phone keyboard must not squash the sky */
   W = round(b.width); H = round(b.height); D = min(devicePixelRatio || 1, lite > 1 ? 1.25 : 2, Math.sqrt(5.2e6 / (W * H))); tall = W < H * 1.15; sky.width = round(W * D); sky.height = round(H * D); sky.style.height = H + 'px';
   S = tall ? min(H * .53, W * 1.06) : min(H * .7, W * .52); cx = tall ? W / 2 : W * .68; base = H * (tall ? .735 : .775); shore = base - S * .1;
-  makeSky(); makeLand(); makeTitle(); placeBoxes(); aim(); draw();
+  makeTitle(); makeSky(); makeLand(); placeBoxes(); aim(); draw();
 }
 /* the writing line floats in the light above the open box; on a phone the view moves so that the keyboard leaves it free */
 function aim() { const b = BOXES[chosen]; formX = tall ? W / 2 : clamp(b.X, 300, W - 300); formY = tall ? H * .42 : mouth(b) - H * .05 - 128; $('write').style.left = formX + 'px'; $('write').style.top = formY + 'px' }
 const shift = () => { const b = BOXES[chosen]; return [tall ? lean * (W / 2 - b.X) : 0, cam * H * 1.14 - lean * (tall ? mouth(b) - H * .645 : -H * .05)] };
 
 /* ---------- drawing ---------- */
+/* when each star sets off, and how long it is on its way, for each of the four ways up */
+const LEAVE = [p => p.d * .4, p => p.d * .3, p => p.d * .1, p => clamp(p.y, 0, 1) * .7], TAKES = [.6, .7, .9, .16];
 function locate(gx, gy) {      /* from its place among the stars to its place on the tree */
-  const at = spotOf(), loop = H * 1.12;
+  const at = spotOf(), loop = H * 1.12, lag = 1 - Math.exp(-step * 11);
   for (const p of tree) {
     let [x, y, z] = goal(p, at); p.Z = z; if (home >= 1) { x += gx; y += gy }
-    if (p.kind === 'dust' || form >= 1) { p.X = x; p.Y = y; p.e = 1; continue }
-    const e = p.e = soft(span(form, p.d * .4, p.d * .4 + .6)), sx = p.sx * W, sy = (p.sy * shore * .93 + cam * loop) % loop; p.X = mix(sx, x, e) + sin(e * PI) * (p.sy - .5) * at.s * .3; p.Y = mix(sy, y, e) - sin(e * PI) * at.s * .05;
+    if (p.kind === 'dust' || form >= 1) { p.X = x; p.Y = y; p.e = 1; p.h = 0; continue }
+    const from = LEAVE[act](p), u = span(form, from, from + TAKES[act]), e = p.e = act === 2 ? out(u) : soft(u); let sx = p.sx * W, sy = (p.sy * shore * .93 + cam * loop) % loop, h = 0;
+    if (act === 1 && pose) { h = soft(span(pose, p.hu * .9, p.hu * .9 + .1)); sx = mix(sx, at.x + p.hx * at.s * beat, h); sy = mix(sy, at.y - (.5 + p.hy * beat) * at.s, h) }
+    if (act === 2 && pose) { h = rush(span(pose, p.d * .4, p.d * .4 + .6)); sx = mix(sx, core[0], h); sy = mix(sy, core[1], h) }
+    const arc = sin(e * PI), wide = act === 2 ? arc * at.s * (.16 + p.sx * .42) : 0; p.h = h;
+    p.X = mix(sx, x, e) + (act === 2 ? cos(p.go) * wide : arc * (p.sy - .5) * at.s * (act === 1 ? .1 : .3)); p.Y = mix(sy, y, e) + (act === 2 ? sin(p.go) * wide : -arc * at.s * .05);
+    if (act === 2) { p.lx = form ? mix(p.lx, p.X, lag) : p.X; p.ly = form ? mix(p.ly, p.Y, lag) : p.Y }
   }
   return at;
 }
 const streak = (c, x, y, w, a) => { const v = 1 + min(5, tilt * 7); if (v < 1.1) return lamp(c, x, y, w, a); g.globalAlpha = min(1, a * 1.3) / Math.sqrt(v); g.drawImage(LAMP[c], x - w / 2, y - w * v / 2, w, w * v) };
-function drawStray(free) { for (const p of tree) if (p.kind !== 'dust' && p.kind !== 'top' && free(p.X, p.Y)) streak(p.d < .7 ? 'ice' : 'gold', p.X, p.Y, p.sw, (.3 + .7 * Math.pow(.5 + .5 * sin(T * p.sp + p.ph), 2)) * (1 - .35 * dim) * birth) }
+function drawStray(free) { for (const p of tree) if (p.kind !== 'dust' && p.kind !== 'top' && free(p.X, p.Y) && (cam || !quiet(p.X, p.Y))) streak(p.d < .7 ? 'ice' : 'gold', p.X, p.Y, p.sw, (.3 + .7 * Math.pow(.5 + .5 * sin(T * p.sp + p.ph), 2)) * (1 - .35 * dim) * birth) }
 function drawGlow(at) {      /* the glow in the air around the tree, and on the water under it */
   const lit = 1 - .6 * dim, s = at.s, floor = soft(home) * span(grow, .8, 1), [x0, b] = foot(at); if (!grow) return;
   haze('pine', x0, b - s * .4, s * 1.5, .3 * lit * grow + glow * .25); haze('gold', x0, b - s * .28, s * .95, .1 * lit * grow + glow * .16);
@@ -280,19 +307,24 @@ function drawTree(at) {
   if (grow > 0) for (const back of [true, false]) {      /* the joins, far side first and fainter */
     g.lineCap = 'round'; for (const e of lines) {
       const p = e.a, q = e.b, z = (p.Z + q.Z) / 2, rear = z < -.03; if (rear !== back) continue; const u = clamp((grow - p.t) / e.l, 0, 1), v = clamp((grow - q.t) / e.l, 0, 1); if (!u && !v) continue;
-      const y = (p.y + q.y) / 2, run = grow < 1 ? 0 : max(0, 1 - abs(1 - y - wave) * 8), full = u + v >= 1, seg = (a, c) => { g.beginPath(); g.moveTo(mix(p.X, q.X, a), mix(p.Y, q.Y, a)); g.lineTo(mix(p.X, q.X, c), mix(p.Y, q.Y, c)); g.stroke() };
+      if (form < 1 && min(p.e, q.e) < .97) continue; const y = (p.y + q.y) / 2, run = grow < 1 ? 0 : max(0, 1 - abs(1 - y - wave) * 8), full = u + v >= 1, seg = (a, c) => { g.beginPath(); g.moveTo(mix(p.X, q.X, a), mix(p.Y, q.Y, a)); g.lineTo(mix(p.X, q.X, c), mix(p.Y, q.Y, c)); g.stroke() };
       g.strokeStyle = y > .82 ? '#ffd0c2' : y > .5 ? '#cfeee6' : '#a8e6d6'; g.lineWidth = (rear ? .7 : .95) * size; g.globalAlpha = clamp((rear ? .1 : mix(.2, .44, span(z, 0, .25))) * lit * (1 + run * .9 + glow), 0, 1);
       if (full) seg(0, 1); else { if (u) { seg(0, u); lamp('coral', mix(p.X, q.X, u), mix(p.Y, q.Y, u), 22 * size, .9); g.globalAlpha = .6 } if (v) { seg(1 - v, 1); lamp('coral', mix(q.X, p.X, v), mix(q.Y, p.Y, v), 22 * size, .9) } }
     }
   }
+  if (act === 1 && pose && form < 1) {      /* the heart: a thin line from star to star, and warmth behind it */
+    const left = Math.pow(1 - form, 3), full = rim.filter(p => p.h > .985); haze('coral', at.x, at.y - s * .5, s * 1.35 * beat, (.4 * pose + (beat - 1) * 5) * left); g.globalAlpha = .6 * (1 - span(form, 0, .07)); g.strokeStyle = '#ffb7a8'; g.lineWidth = 1.1 * size; g.beginPath(); full.forEach((p, i) => i ? g.lineTo(p.X, p.Y) : g.moveTo(p.X, p.Y)); if (full.length === rim.length) g.closePath(); g.stroke();
+  }
+  if (act === 2 && form > 0 && form < .36) for (const [c, a, b] of [['#ffd9a0', 0, .4], ['#ff9d8a', .4, .75], ['#ffffff', .75, 1]]) { g.globalAlpha = .8 * (1 - span(form, .1, .36)); g.strokeStyle = c; g.lineWidth = 1.5 * size; g.lineCap = 'round'; g.beginPath(); for (const p of crowd) if (p.d >= a && p.d < b) { g.moveTo(p.lx, p.ly); g.lineTo(p.X, p.Y) } g.stroke() }
   for (const p of tree) {
     if (p.kind === 'top') continue; const on = got(p), wish = p.seat > 0 && p.seat < wishes, mine = p.seat > 0 && p.seat === picked; if (p.kind === 'dust' && (!on || lite && p.d > .6)) continue;
     const near = p.r ? .5 + p.Z / p.r * .5 : .6, seen = mix(1, mix(.2, 1, near), p.e), hit = grow < 1 && on ? Math.exp(-(grow - p.t) * 16) : 0, run = max(0, 1 - abs(1 - p.y - wave) * 8) * (grow < 1 ? 0 : 1), tw = .76 + .24 * sin(T * p.sp + p.ph);
-    const a = mix(.75, p.l, p.e) * seen * tw * lit * (p.kind === 'dust' ? on : .5 + .5 * on) * (1 + run * .5 + hit + glow * .4), w = mix(p.sw, p.w * size * mix(.76, 1.12, near), p.e) * (1 + hit * mix(.35, .95, span(p.r, .08, .34)) + run * .15 + (wish ? .35 : 0) + (mine ? .6 : 0)), c = wish || hit > .3 ? 'coral' : p.e < .5 ? 'ice' : p.c;
+    const a = mix(.75, p.l, p.e) * seen * tw * lit * (p.kind === 'dust' ? on : .5 + .5 * on) * (1 + (act === 1 ? p.h * (1 - p.e) * .8 : 0) + run * .5 + hit + glow * .4), w = mix(p.sw, p.w * size * mix(.76, 1.12, near), p.e) * (1 + (act === 1 ? p.h * (1 - p.e) * (p.edge === 1 ? .75 : .25) : 0) + hit * mix(.35, .95, span(p.r, .08, .34)) + run * .15 + (wish ? .35 : 0) + (mine ? .6 : 0)), c = wish || hit > .3 ? 'coral' : act === 1 && p.h > .5 && p.e < .6 ? (p.d < .78 ? 'coral' : 'white') : act === 2 && p.e < .97 && form > 0 ? (p.d < .4 ? 'gold' : p.d < .75 ? 'coral' : 'white') : p.e < .5 ? 'ice' : p.c;
     lamp(c, p.X, p.Y, w, a); if (p.w > 22 && near > .5 && p.e > .9) stamp(ray, p.X, p.Y, w * 2.3, a * .5 * tw); if (hit > .05 && p.kind !== 'dust' || wish) haze('coral', p.X, p.Y, w * 3.4, (hit * (p.kind === 'bulb' ? .1 : .32 * mix(.22, 1, span(p.r, .08, .34))) + (wish ? .34 * tw : 0) + (mine ? .4 : 0)) * lit); if (mine) stamp(ray, p.X, p.Y, w * 3.4, .9 * lit);
     if (floor && (lite ? p.w > 13 && p.d > .3 : p.kind !== 'dust' || p.d > .7)) { const f = 1 - p.y, y = b + (b - p.Y) * .5; if (y < H + 20) { g.globalAlpha = clamp(a * (.08 + .24 * f) * floor, 0, 1); g.drawImage(LAMP[c], p.X + sin(y * .13 + T * 1.5) * (1 + (y - b) * .025) - w * .55, y - w * 1.25, w * 1.1, w * 2.5) } }
   }
-  const p = tree[TOP]; if (wishes > 0 || grow > 0) { const tw = .86 + .14 * sin(T * 1.7), r = s * .05, on = soft(span(grow, 0, .1)), me = picked === 0 ? 1 : 0;      /* the first gift, on top */
+  for (const r of rung) { const p = r.p, k = Math.pow(1 - r.t, 2) * lit, w = mix(p.w, 17, .75) * size; haze(r.c, p.X, p.Y, w * 7.5, k); lamp(r.c, p.X, p.Y, w * 2.7, k); lamp('white', p.X, p.Y, w * (2 - r.t * .7), k); stamp(ray, p.X, p.Y, w * 5.2, k) }      /* the stars the music box is playing */
+  const p = tree[TOP]; if (wishes > 0 || grow > 0) { const tw = .86 + .14 * sin(T * 1.7), r = s * .05, on = soft(span(grow, min(p.t, .9), min(p.t, .9) + .1)), me = picked === 0 ? 1 : 0;      /* the first gift, on top */
     haze('coral', p.X, p.Y, s * (.42 + glow * .3), (.6 * tw + glow * .4) * lit * on); haze('gold', p.X, p.Y, s * .2, .7 * lit * on); stamp(ray, p.X, p.Y, s * (.36 + glow * .3 + me * .1), (.8 * tw + glow) * lit * on);
     const c = []; for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5; c.push([p.X + cos(a) * r * (i % 2 ? .45 : 1), p.Y + sin(a) * r * (i % 2 ? .45 : 1)]) } g.globalAlpha = .85 * on * lit; g.strokeStyle = '#ffd9cc'; g.lineWidth = 1.1; g.beginPath(); c.forEach(q => g.lineTo(...q)); g.closePath(); g.stroke();
     c.forEach((q, i) => lamp(i % 2 ? 'coral' : 'white', q[0], q[1], (i % 2 ? 8 : 13) * size, on * lit)); lamp('white', p.X, p.Y, 24 * size, on * lit * tw); if (floor) { g.globalAlpha = .3 * floor * lit; g.drawImage(HAZE.coral, p.X - s * .04, b + s * .4, s * .08, s * .2) } }
@@ -350,39 +382,97 @@ function draw() {
     if (m.t < 0) continue; const x = m.x - m.go * m.t * .87, y = m.y + m.go * m.t * .5, l = m.go * .42 * min(1, m.t * 3), a = Math.pow(sin(m.t * PI), .7) * (1 - .8 * dim); if (!clearSky(x, y)) continue;
     g.globalAlpha = a; g.lineWidth = 1.7; g.lineCap = 'round'; g.strokeStyle = fade(g.createLinearGradient(x + l * .87, y - l * .5, x, y), [[0, 'rgba(170,200,255,0)'], [.7, 'rgba(214,228,255,.4)'], [1, '#fff']]); g.beginPath(); g.moveTo(x + l * .87, y - l * .5); g.lineTo(x, y); g.stroke(); lamp('white', x, y, 17, a);
   }
-  if (form > 0) drawTree(at); else drawStray(clearSky);
+  if (form > 0 || pose > 0) drawTree(at); else drawStray(clearSky);
+  if (flash > 0) { haze('white', core[0], core[1], S * 1.6, flash); haze('gold', core[0], core[1], S * (4.4 - flash), flash * .7); haze('coral', core[0], core[1], S * 2.6, flash * .6); stamp(ray, core[0], core[1], S * 1.5, flash) }
   if (dim) { const r = min(W * .75, 460); g.globalCompositeOperation = 'source-over'; g.globalAlpha = dim; g.save(); g.translate(formX, formY); g.scale(1, .62); g.fillStyle = fade(g.createRadialGradient(0, 0, 0, 0, 0, r), [[0, 'rgba(6,12,30,.8)'], [.5, 'rgba(6,12,30,.52)'], [1, 'rgba(6,12,30,0)']]); g.fillRect(-r, -r, r * 2, r * 2); g.restore(); g.globalCompositeOperation = 'lighter' }
   if (lake) { const row = () => [0, 4, 1, 3, 2].forEach(i => drawBox(BOXES[i], gx, gy)); BOXES.some(b => b.open || b.hop) ? row() : keep('boxes', [view, birth].join(), min(...BOXES.map(b => b.Y - b.W * (b.h + 2.4))) + gy, max(...BOXES.map(b => b.Y + b.W * 1.6)) + gy, row, true); g.globalCompositeOperation = 'lighter' }
   drawTitle(gx, gy);
   for (const p of rings) stamp(halo, p.x, p.y, out(p.t) * p.r * 2.3, Math.pow(1 - p.t, 1.8) * .55);
   for (const p of sparks) lamp(p.c, p.x, p.y, p.w * (1 - p.t * .6), (1 - p.t) * p.a);
   for (const p of bits) lamp(p.c, p.x, p.y, p.w, p.a);
-  if (comet) { const f = comet.f || 0, w = comet.w; haze('coral', comet.x, comet.y, w * (5.5 + f * 5), .85 * comet.a); lamp('coral', comet.x, comet.y, w * 2.2, comet.a); lamp('white', comet.x, comet.y, w * 1.5, comet.a); stamp(ray, comet.x, comet.y, w * (4 + f * 7), comet.a) }
+  if (comet) { const f = comet.f || 0, w = comet.w * mix(.6, 1.15, span(comet.z || 0, -.36, .2)); haze('coral', comet.x, comet.y, w * (5.5 + f * 5), .85 * comet.a); lamp('coral', comet.x, comet.y, w * 2.2, comet.a); lamp('white', comet.x, comet.y, w * 1.5, comet.a); stamp(ray, comet.x, comet.y, w * (4 + f * 7), comet.a) }
   g.globalAlpha = 1;
 }
 /* ---------- moving ---------- */
-const acts = new Set(); let last = 0, stale = true, hand = null, face = null, pace = .016;
+const acts = new Set(); let then = 0, stale = true, hand = null, face = null, pace = .016;
 /* f gets a number from 0 to 1 until ms have passed; with less motion asked for, it goes straight to the end */
 const run = (ms, f, ease = soft) => new Promise(done => { acts.add({ t: 0, ms: calm.matches ? 0 : ms, f, ease, done }) });
 const straight = t => t, nap = ms => run(ms, () => {});
 function tick(now) {
-  requestAnimationFrame(tick); const dt = clamp((now - last) / 1000, 0, .05), was = cam; last = now; if (!W || calm.matches && !acts.size && !stale) return; stale = false;
+  requestAnimationFrame(tick); const dt = clamp((now - then) / 1000, 0, .1), was = cam; then = now; step = dt; if (!W || calm.matches && !acts.size && !stale) return; stale = false;
   for (const a of [...acts]) { a.t = a.ms ? min(1, a.t + dt * 1000 / a.ms) : 1; a.f(a.ease(a.t), dt); if (a.t >= 1) { acts.delete(a); a.done() } }
-  if (!calm.matches) T += dt; pace += (dt - pace) * .04; if (pace > .03 && T > 4 && lite < 2 && !acts.size && mode === 'ground') { pace = .016; if (++lite > 1) fit(true) }      /* a slow phone gets fewer and coarser points */
+  if (!calm.matches) T += dt; pace += (dt - pace) * .04; if (pace > .03 && T > 4 && lite < 2 && (!lite || !acts.size && mode === 'ground')) { pace = .016; if (++lite > 1) fit(true) }      /* a slow phone gets fewer and coarser points */
   if (face !== null) { const d = ((face - spin) % TAU + TAU * 1.5) % TAU - PI; spin += calm.matches ? d : d * min(1, dt * 3.2) } else if (!hand && !calm.matches) { spin += twist * dt; twist += (.15 - twist) * min(1, dt * 1.2) }
   tilt = dt ? abs(cam - was) / dt : 0;
-  if (comet && comet.trail && !calm.matches) for (let i = 0; i < 4; i++) sparks.push({ x: comet.x + bell() * 5, y: comet.y + bell() * 5, vx: bell() * 26, vy: 40 + tilt * H * .55 + rnd() * 60, w: 6 + rnd() * 9, c: rnd() < .55 ? 'coral' : rnd() < .5 ? 'gold' : 'white', a: .9, t: 0, life: .7 + rnd() * .9 });
+  if (comet && comet.trail && !calm.matches) { const still = comet.trail === 'ribbon', from = comet.was || [comet.x, comet.y]; for (let i = 0; i < 4; i++) { const k = i / 4; sparks.push({ x: mix(comet.x, from[0], k) + bell() * 5, y: mix(comet.y, from[1], k) + bell() * 5, vx: bell() * (still ? 14 : 26), vy: still ? 4 + bell() * 14 : 40 + tilt * H * .55 + rnd() * 60, w: 6 + rnd() * 9, c: rnd() < (still ? .3 : .55) ? 'coral' : rnd() < .7 ? 'gold' : 'white', a: .9, t: 0, life: (still ? 1 : .7) + rnd() * .9 }) } } if (comet) comet.was = [comet.x, comet.y];
   sparks = sparks.filter(p => (p.t += dt / p.life) < 1); for (const p of sparks) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .985 }
   rings = rings.filter(p => (p.t += dt / p.life) < 1); meteors = meteors.filter(p => (p.t += dt / p.life) < 1);
   if (mode === 'ground' && !calm.matches) {      /* while nobody touches it: now and then a shooting star, and until the first gift the boxes lift their lids in turn */
     if (T > nextFall) { fall(0); nextFall = T + 8 + rnd() * 7 }
     if (!wishes && T > nextPeek) { const b = BOXES[[2, 0, 3, 1, 4][peeks++ % 5]]; nextPeek = T + 4.6; run(1000, t => { b.hop = mode === 'ground' ? sin(t * PI) * .2 : 0 }, straight) }
   }
-  draw();
+  follow(dt); draw();
 }
 let nextFall = 5.2, nextPeek = 4, peeks = 0;
 const fall = wait => { if (!calm.matches) meteors.push({ x: W * (.62 + rnd() * .5), y: H * (cam > .5 ? .04 + rnd() * .3 : tall ? .17 + rnd() * .1 : .05 + rnd() * .16), go: max(W * .62, 330) * (.8 + rnd() * .5), t: -wait, life: 1.15 + rnd() * .35 }) };
-const burst = (x, y, r, n = 26) => { if (calm.matches) return; rings.push({ x, y, r, t: 0, life: 1.5 }, { x, y, r: r * .5, t: 0, life: 1 }); for (let i = 0; i < n; i++) { const a = rnd() * TAU, v = r * (.25 + rnd()); sparks.push({ x, y, vx: cos(a) * v, vy: sin(a) * v + 12, w: 5 + rnd() * 9, c: rnd() < .6 ? 'coral' : 'white', a: 1, t: 0, life: .6 + rnd() * .9 }) } };
+const burst = (x, y, r, n = 26, wave = true) => { if (calm.matches) return; if (wave) rings.push({ x, y, r, t: 0, life: 1.5 }, { x, y, r: r * .5, t: 0, life: 1 }); for (let i = 0; i < n; i++) { const a = rnd() * TAU, v = r * (.25 + rnd()); sparks.push({ x, y, vx: cos(a) * v, vy: sin(a) * v + 12, w: 5 + rnd() * 9, c: rnd() < .6 ? 'coral' : 'white', a: 1, t: 0, life: .6 + rnd() * .9 }) } };
+
+/* ---------- the music box: one steel tine is made from a few sines and struck at every pitch ---------- */
+let air = null, bus = null, tine = null, voice = null, score = [], rung = [], heard = true;
+try { heard = localStorage.getItem('merry-christmas-sound') !== 'off' } catch (e) {}
+const Sound = window.AudioContext || window.webkitAudioContext, hertz = m => 440 * Math.pow(2, (m - 69) / 12);
+/* the tine and the echo of the night are worked out piece by piece while the title is being written, so that the first tap does not stutter */
+const RATE = 44100, reed = new Float32Array(round(RATE * 2.8)), night = [0, 1].map(() => new Float32Array(round(RATE * 1.8))), hiss = () => Math.random() * 2 - 1, chores = [];
+for (const [pitch, loudness, rings, turn] of [[1, .6, .52, 0], [1.0017, .28, .4, .5], [2, .1, .2, 0], [3.01, .045, .1, 0], [6.27, .1, .03, 0]]) chores.push(() => {
+  const w = TAU * 880 * pitch / RATE, r = Math.exp(-1 / (rings * RATE)), k = 2 * r * cos(w), q = r * r; let y0 = loudness * sin(turn), y1 = loudness * r * sin(w + turn); for (let i = 0, end = min(reed.length, round(rings * 9 * RATE)); i < end; i++) { reed[i] += y0; const y2 = k * y1 - q * y0; y0 = y1; y1 = y2 }
+});
+chores.push(() => { for (let i = 0, end = round(RATE * .03); i < end; i++) { const t = i / RATE; reed[i] = min(1, t / .0015) * (reed[i] + .03 * Math.exp(-t / .004) * hiss()) } for (let i = 0, end = round(RATE * .4); i < end; i++) reed[reed.length - 1 - i] *= i / end });
+for (const e of night) chores.push(() => { const from = round(RATE * .014), fall = Math.exp(-1 / (.46 * RATE)), hem = RATE * .3; let air = 0, a = 1, k = .55; for (let i = from; i < e.length; i++) { air += (hiss() - air) * k; e[i] = air * a * min(1, (e.length - i) / hem); a *= fall; if (k > .12) k -= .43 / (1.2 * RATE) } });
+const chore = () => { if (chores.length) { chores.shift()(); setTimeout(chore, 70) } }; if (Sound && heard) setTimeout(chore, 3400);
+function comb(ctx) {      /* everything a note passes on its way out */
+  while (chores.length) chores.shift()(); const made = ctx.createBuffer(1, reed.length, RATE), into = ctx.createGain(), hall = ctx.createConvolver(), wet = ctx.createGain(), end = ctx.createDynamicsCompressor(), all = ctx.createGain(); made.copyToChannel(reed, 0); wet.gain.value = .42; end.threshold.value = -14; end.ratio.value = 5; all.gain.value = .85;
+  into.connect(end); into.connect(hall).connect(wet).connect(end); end.connect(all).connect(ctx.destination);
+  setTimeout(() => { const echo = ctx.createBuffer(2, night[0].length, ctx.sampleRate); night.forEach((e, c) => echo.copyToChannel(e, c)); hall.buffer = echo }, 1000);      /* the echo takes a moment to set up, so it waits until the lid is open */
+  return [made, into];
+}
+function strike(m, when, vol, into) {
+  const f = hertz(m), s = air.createBufferSource(), v = air.createGain(), t = max(when, air.currentTime + .005); s.buffer = tine; s.playbackRate.value = f / 880; v.gain.setValueAtTime(vol, t); if (m < 74) v.gain.setTargetAtTime(0, t + .8, .3);
+  s.connect(v).connect(into || bus); s.start(t); s.stop(t + min(3.4, 2.8 * 880 / f));
+}
+const loud = () => heard && air && air.state !== 'closed';
+function wake() {      /* only from a tap: phones keep sound locked until then */
+  if (!Sound || !heard) return; try { if (!air) { air = new Sound(); [tine, bus] = comb(air) } if (air.state !== 'running') air.resume().catch(() => {}) } catch (e) { air = null }
+}
+const hush = s => { score = []; if (!voice || !air) return; const v = voice; voice = null; v.gain.setTargetAtTime(0, air.currentTime, s / 4); setTimeout(() => v.disconnect(), s * 1000 + 200) };
+const chime = (list, gap, vol) => { if (loud()) list.forEach((m, i) => strike(m, air.currentTime + .01 + i * gap, vol * (.75 + .25 * (i + 1) / list.length))) };
+/* old carols, free for anyone: Silent Night, We Wish You a Merry Christmas, Jingle Bells, O Christmas Tree. notes: [note, beats], under: one chord to a bar */
+const PINE = [77, .75, 77, .25, 77, 1.5, 79, .5, 81, .75, 81, .25, 81, 1.5, 81, .5, 79, .5, 81, .5, 82, 1, 76, 1, 79, 1], BELLS = [83, 1, 83, 1, 83, 2, 83, 1, 83, 1, 83, 2, 83, 1, 86, 1, 79, 1.5, 81, .5, 83, 4, 84, 1, 84, 1, 84, 1.5, 84, .5, 84, 1, 83, 1, 83, 1, 83, .5, 83, .5];
+const TUNES = [
+  { beat: .5, bar: 3, lead: 0, end: [76, 79, 84, 88, 91, 96], under: 'C C2 C C2 G7 G C C2 F F2 C C2 F F2 C C2 G7 G C C2 C G7 C', notes: [79, 1.5, 81, .5, 79, 1, 76, 3, 79, 1.5, 81, .5, 79, 1, 76, 3, 86, 2, 86, 1, 83, 3, 84, 2, 84, 1, 79, 3, 81, 2, 81, 1, 84, 1.5, 83, .5, 81, 1, 79, 1.5, 81, .5, 79, 1, 76, 3, 81, 2, 81, 1, 84, 1.5, 83, .5, 81, 1, 79, 1.5, 81, .5, 79, 1, 76, 3, 86, 2, 86, 1, 89, 1.5, 86, .5, 83, 1, 84, 3, 88, 3, 84, 1, 79, 1, 76, 1, 79, 1.5, 77, .5, 74, 1, 72, 6] },
+  { beat: .42, bar: 3, lead: 1, end: [83, 86, 91, 95], under: 'G C A7 D B7 Em CD G G2 D A7 D G G2 CD G', notes: [74, 1, 79, 1, 79, .5, 81, .5, 79, .5, 78, .5, 76, 1, 76, 1, 76, 1, 81, 1, 81, .5, 83, .5, 81, .5, 79, .5, 78, 1, 74, 1, 74, 1, 83, 1, 83, .5, 84, .5, 83, .5, 81, .5, 79, 1, 76, 1, 74, .5, 74, .5, 76, 1, 81, 1, 78, 1, 79, 2, 74, 1, 79, 1, 79, 1, 79, 1, 78, 2, 78, 1, 79, 1, 78, 1, 76, 1, 74, 2, 81, 1, 83, 1, 81, 1, 79, 1, 86, 1, 74, 1, 74, .5, 74, .5, 76, 1, 81, 1, 78, 1, 79, 3] },
+  { beat: .34, bar: 4, lead: 0, end: [83, 86, 91, 95], under: 'G G2 G G2 C G A7 D7 G G2 G G2 C G D7 G', notes: [...BELLS, 83, 1, 81, 1, 81, 1, 83, 1, 81, 2, 86, 2, ...BELLS, 86, 1, 86, 1, 84, 1, 81, 1, 79, 4] },
+  { beat: .56, bar: 3, lead: .5, end: [81, 84, 89, 93], under: 'F F2 GC CF F C7 C2 F F F2 GC CF', notes: [72, .5, ...PINE, 77, 1.5, 84, .5, 84, .5, 81, .5, 86, 1.5, 84, .5, 84, .5, 82, .5, 82, 1.5, 82, .5, 82, .5, 79, .5, 84, 1.5, 82, .5, 82, .5, 81, .5, 81, 1.5, 72, .5, ...PINE, 77, 2] },
+];
+const CHORDS = { C: [60, 67, 72], C2: [64, 67, 72], F: [65, 69, 72], F2: [60, 65, 69], G: [62, 67, 71], G2: [59, 62, 67], G7: [62, 65, 71], D: [62, 66, 69], D7: [62, 66, 72], A7: [61, 67, 69], B7: [63, 66, 71], Em: [64, 67, 71], C7: [60, 64, 70], CD: [60, 66, 69], GC: [67, 60, 64], CF: [64, 65, 69] };
+let last = 0;
+function play(k, wait) {
+  if (!loud()) return; hush(.5); voice = air.createGain(); voice.connect(bus); const { beat, bar, lead, notes, under, end } = TUNES[k], t0 = air.currentTime + wait + .02; let all = 0; for (let i = 1; i < notes.length; i += 2) all += notes[i];
+  const slow = all - notes[notes.length - 1] - bar * 2, when = b => t0 + b * beat + Math.pow(max(0, b - slow), 2) * beat * .028;      /* the spring runs down towards the end */
+  for (let i = 0, b = 0; i < notes.length; b += notes[i + 1], i += 2) { const m = notes[i], at = when(b), v = ((b - lead) % bar ? .38 : .45) + (m > 85 ? .03 : 0); strike(m, at, v, voice); if (notes[i + 1] >= 2) strike(m + 12, at + .012, .07, voice); score.push({ at, m }) }
+  under.split(' ').forEach((c, i) => { const [x, y, z] = CHORDS[c]; (bar === 4 ? [x, z, y, z] : [x, y, z]).forEach((m, j) => strike(m, when(lead + i * bar + j) + .006, j ? .14 : .19, voice)) });
+  end.forEach((m, i) => strike(m, when(all - notes[notes.length - 1] + .7 + i * .55), .19 - i * .022, voice));
+}
+/* every note of the tune lights one star, the higher the note the higher up the tree */
+function follow(dt) {
+  rung = rung.filter(r => (r.t += dt / 1.25) < 1); if (!score.length || !air) return; const now = air.currentTime - (air.outputLatency || air.baseLatency || 0);
+  while (score.length && score[0].at <= now) { const n = score.shift(); if (now - n.at > .3 || calm.matches) continue; const y = mix(.06, .8, span(n.m, 72, 88)), near = tips.map(i => tree[i]).filter(p => grow >= p.t && sin(p.a + spin) > .15).sort((a, b) => abs(a.y - y) - abs(b.y - y)).slice(0, 3); if (near.length) rung.push({ p: near[rnd() * near.length | 0], c: rnd() < .5 ? 'gold' : 'coral', t: 0 }) }
+}
+const tone = $('tone'), mark = () => tone.setAttribute('aria-pressed', heard); mark(); tone.hidden = !Sound;
+tone.onclick = () => {
+  if (heard && !air) { wake(); chime([79, 84, 88], .09, .2); return }      /* the very first tap is a sound check, not a mute */
+  heard = !heard; mark(); try { localStorage.setItem('merry-christmas-sound', heard ? 'on' : 'off') } catch (e) {} if (!heard) { hush(.2); return } wake(); wishes && mode !== 'show' ? play(last, .15) : chime([79, 84, 88], .09, .2);
+};
+document.addEventListener('visibilitychange', () => { if (air) document.hidden ? air.suspend() : heard && air.resume().catch(() => {}) });
 
 /* ---------- opening a box ---------- */
 let mode = 'ground', gifts = [], owner = false, able = null, sharing = false;
@@ -391,7 +481,7 @@ const fitInk = () => { const room = field.clientWidth - 16; field.style.fontSize
 field.addEventListener('input', () => { fitInk(); note.textContent = '' });
 BOXES.forEach((b, i) => { const e = document.createElement('button'); e.className = 'box'; e.type = 'button'; e.setAttribute('aria-label', (i + 1) + '번째 선물 상자 열기'); e.onclick = () => open(i); e.onpointerenter = () => { if (mode === 'ground' && !calm.matches) run(700, t => { b.hop = sin(t * PI) * .22 }, straight) }; $('boxes').append(e) });
 function open(i) {
-  if (mode !== 'ground') return; mode = 'write'; chosen = i; aim(); main.classList.add('writing'); $('write').classList.remove('gone'); note.textContent = ''; field.focus({ preventScroll: true });      /* at once, or phones keep the keyboard shut */
+  if (mode !== 'ground') return; mode = 'write'; chosen = i; aim(); main.classList.add('writing'); wake(); hush(1.2); chime([79, 84, 88], .085, .16); $('write').classList.remove('gone'); note.textContent = ''; field.focus({ preventScroll: true });      /* at once, or phones keep the keyboard shut */
   const b = BOXES[i], from = [b.open, lean, dim]; b.hop = 0; run(750, t => { b.open = mix(from[0], 1, t); lean = mix(from[1], 1, t); dim = mix(from[2], 1, t) });
 }
 const settle = ms => { const b = BOXES[chosen], from = [b.open, lean, dim]; return run(ms, t => { b.open = mix(from[0], 0, t); lean = mix(from[1], 0, t); dim = mix(from[2], 0, t) }) };
@@ -404,31 +494,67 @@ $('shut').onclick = shut; addEventListener('keydown', e => { if (e.key === 'Esca
 $('write').addEventListener('submit', async e => {
   e.preventDefault(); if (mode !== 'write') return; const text = field.value.trim().replace(/\s+/g, ' ');
   if (!text) { note.textContent = '받고 싶은 선물을 적어 주세요.'; field.focus(); return }
-  mode = 'show'; deliver({ id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), gift: text, at: Date.now() });
+  mode = 'show'; wake(); deliver({ id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), gift: text, at: Date.now() });
   await penned(text, 500);
   await rise(text); words({ gift: text, first: wishes === 1 });
 });
 async function rise(text) {
   const box = main.getBoundingClientRect(), r = field.getBoundingClientRect(), px = parseFloat(getComputedStyle(field).fontSize), x0 = r.x - box.x + r.width / 2, y0 = r.y - box.y + r.height / 2, star = seats[min(wishes, seats.length - 1)], b = BOXES[chosen];
-  if (calm.matches) { $('write').classList.add('gone'); field.blur(); field.value = ''; fitInk(); b.open = lean = dim = home = 0; cam = form = grow = 1; route(star); if (star.seat) spin = PI / 2 - star.a; wishes = max(wishes + 1, gifts.length); stale = true; return }
+  if (calm.matches) { $('write').classList.add('gone'); field.blur(); field.value = ''; fitInk(); b.open = lean = dim = home = 0; cam = form = grow = 1; route(star); if (star.seat) spin = PI / 2 - star.a; last = wishes % WAYS.length; add(); play(last, .1); stale = true; return }
   let beads = lettering(text, px, 3.2).beads; while (beads.length > 460) beads = beads.filter((p, i) => i % 3); const wide = max(60, ...beads.map(p => abs(p[0])));
   bits = beads.map(([x, y]) => ({ c: rnd() < .35 ? 'white' : 'coral', x: x0 + x, y: y0 + y, r: hypot(x, y + 46), a0: Math.atan2(y + 46, x), w: 0, a: 0, k: 6 + rnd() * 4, d: clamp((x / wide + 1) / 2, 0, 1) * .3 + rnd() * .2, turn: 1.6 + rnd() * 1.4 }));
   $('write').classList.add('gone'); field.blur(); comet = { x: x0, y: y0 - 46, w: 0, a: 1, f: 0 };
-  await run(480, t => bits.forEach(p => { p.a = t; p.w = p.k * mix(1.7, 1, t) }));
+  await run(480, t => bits.forEach(p => { p.a = t; p.w = p.k * mix(1.7, 1, t) })); let sung = 0;
   /* a tree that already stands lets go of its stars, so that they can gather around the new one */
   const old = form > 0 ? run(900, t => { grow = 1 - t }).then(() => run(900, t => { form = 1 - t })) : null;
-  await run(1500, t => { let got = 0; bits.forEach(p => { const u = span(t, p.d, p.d + .5), e = rush(u), q = p.a0 + p.turn * e, k = p.r * (1 + .16 * sin(min(1, u * 2.4) * PI)) * (1 - e); p.x = x0 + cos(q) * k; p.y = y0 - 46 + sin(q) * k; p.a = u < 1 ? 1 : 0; got += u >= 1 }); comet.w = (S * .016 + 11) * Math.sqrt(got / bits.length) * 1.5; comet.f = max(0, comet.f - .06) }, straight);
+  await run(1500, t => { let got = 0; bits.forEach(p => { const u = span(t, p.d, p.d + .5), e = rush(u), q = p.a0 + p.turn * e, k = p.r * (1 + .16 * sin(min(1, u * 2.4) * PI)) * (1 - e); p.x = x0 + cos(q) * k; p.y = y0 - 46 + sin(q) * k; p.a = u < 1 ? 1 : 0; got += u >= 1 }); if (loud() && got / bits.length > sung / 9) strike([91, 96, 88, 98, 93, 100, 91, 96, 103][sung++ % 9], 0, .055 + rnd() * .03); comet.w = (S * .016 + 11) * Math.sqrt(got / bits.length) * 1.5; comet.f = max(0, comet.f - .06) }, straight);
   bits = []; comet.w = S * .016 + 11; burst(comet.x, comet.y, S * .2, 14); field.value = ''; fitInk();
-  settle(900); await run(520, t => { comet.f = 1 - t; comet.y = y0 - 46 + sin(t * PI / 2) * 16 }); if (old) await old; home = 0; form = 0; grow = 0; route(star);
-  /* up it goes: the view tilts with it until the lake is out of sight */
-  const from = [comet.x, comet.y]; face = star.seat ? PI / 2 - star.a : null; comet.trail = true;
-  await run(2900, t => { cam = soft(span(t, .06, .94)); const [x, y] = goal(star, spotOf()), u = soft(span(t, 0, 1)), side = sin(t * TAU * 1.15) * (1 - t) * W * (tall ? .13 : .06); comet.x = mix(from[0], x, soft(span(t, .15, 1))) + side; comet.y = mix(from[1], y, u) + sin(t * PI) * H * .05 }, straight);
-  comet.trail = false; cam = 1; const top = goal(star, spotOf()); burst(top[0], top[1], min(W, H) * .5, 44); run(1300, t => { if (comet) comet.f = 1 - t }, out);
-  run(5200, () => { if (comet) [comet.x, comet.y] = goal(star, spotOf()) }, straight);
-  await nap(350); run(2100, t => { form = t }, straight); await nap(1350); wishes = max(wishes + 1, gifts.length);
-  await run(3300, t => { grow = t; if (comet) comet.a = 1 - span(t, .02, .16); if (comet && comet.a <= 0) comet = null }, t => mix(t, soft(t), .6));
-  comet = null; grow = 1; form = 1; run(1500, t => { glow = sin(t * PI) }, straight); face = null; [0, .45, 1.2].forEach(fall);      /* the wish is made: shooting stars */
+  settle(900); await run(520, t => { comet.f = 1 - t; comet.y = y0 - 46 + sin(t * PI / 2) * 16 }); if (old) await old; home = 0; form = 0; grow = 0; pose = 0; route(star); face = star.seat ? PI / 2 - star.a : null;
+  const way = wishes % WAYS.length; act = way; last = way; await WAYS[way](star);
+  comet = null; grow = form = beat = 1; act = pose = 0; face = null; run(1500, t => { glow = sin(t * PI) }, straight); [0, .45, 1.2].forEach(fall);      /* the wish is made: shooting stars */
 }
+
+/* ---------- four ways up, one after the other ---------- */
+const add = () => { wishes = max(wishes + 1, gifts.length) }, place = p => goal(p, spotOf()), bump = (t, at) => soft(max(0, 1 - abs(t - at) / .15)), eager = t => mix(t, soft(t), .6);
+/* up it goes: the view tilts with it until the lake is out of sight, and the music box climbs along */
+async function climb(ms, target, sway, song) {
+  const from = [comet.x, comet.y]; let k = 0; comet.trail = 'fall';
+  await run(ms, t => { cam = soft(span(t, .06, .94)); const [x, y] = target(), side = sin(t * TAU * 1.15) * (1 - t) * W * sway; comet.x = mix(from[0], x, soft(span(t, .15, 1))) + side; comet.y = mix(from[1], y, soft(t)) + sin(t * PI) * H * .05; for (; k < song.length && t >= k / song.length; k++) if (loud()) strike(song[k], 0, .12 + .2 * k / song.length) }, straight); cam = 1; comet.trail = null;
+}
+/* the wish star flies to its own place and waits there until the light has taken over */
+async function settleIn(ms, star, bow) {
+  const from = [comet.x, comet.y]; comet.trail = 'fall'; await run(ms, t => { if (!comet) return; const [x, y] = place(star), e = soft(t); comet.x = mix(from[0], x, e) + sin(t * PI) * bow[0]; comet.y = mix(from[1], y, e) + sin(t * PI) * bow[1]; comet.z = 0 }, straight);
+  if (comet) { comet.trail = null; run(5200, () => { if (comet) [comet.x, comet.y] = place(star) }, straight) }
+}
+const light = ms => run(ms, t => { grow = t; if (comet) comet.a = 1 - span(t, .02, .16); if (comet && comet.a <= 0) comet = null }, eager);
+const WAYS = [
+  /* a comet: it takes its place, and the light runs from it through the whole tree */
+  async star => {
+    await climb(2900, () => place(star), tall ? .13 : .06, [72, 79, 76, 84, 79, 88, 84, 91, 88, 96]); const at = place(star); burst(at[0], at[1], min(W, H) * .5, 44); chime([60, 67, 72, 76, 79, 84, 96], .035, .26); play(0, 1); run(1300, t => { if (comet) comet.f = 1 - t }, out); settleIn(1, star, [0, 0]);
+    await nap(350); run(2100, t => { form = t }, straight); await nap(1350); add(); await light(3300);
+  },
+  /* a heart: it draws the outline, the stars fall in behind it, the heart beats twice and opens into the tree */
+  async star => {
+    const on = u => { const at = spotOf(), [x, y] = heartAt(u); return [at.x + x * at.s * beat, at.y - (.5 + y * beat) * at.s] };
+    await climb(2400, () => on(0), tall ? .1 : .05, [74, 79, 83, 79, 86, 83, 91, 86, 95]); play(1, 0); comet.trail = 'ribbon'; await run(2320, t => { pose = t; [comet.x, comet.y] = on(t) }, straight);
+    const tip = on(0); comet.trail = null; burst(tip[0], tip[1], S * .3, 18); await run(1300, t => { beat = 1 + .085 * (bump(t, .16) + bump(t, .49)); [comet.x, comet.y] = on(0) }, straight); beat = 1;
+    for (const p of rim) for (let i = 0; i < 2; i++) { const v = S * (.12 + rnd() * .5); sparks.push({ x: p.X, y: p.Y, vx: p.hx * v * 2.2 + bell() * 20, vy: -p.hy * v * 2.2 + bell() * 20, w: 5 + rnd() * 7, c: rnd() < .7 ? 'coral' : 'white', a: .85, t: 0, life: .7 + rnd() * .9 }) }      /* the outline lets go in a shower of sparks */
+    settleIn(1500, star, [S * .3, 0]); run(1900, t => { form = t }, straight); await nap(1500); add(); await light(2700);
+  },
+  /* a firework: it pulls the stars in on its way, holds its breath, and bursts into the tree */
+  async star => {
+    const mid = () => { const at = spotOf(); return [at.x, at.y - at.s * .46] }, w = comet.w; routeBy(p => .04 + abs(p.y - .42) / .6 * .84 + p.d * .05); nap(1000).then(() => run(1250, t => { pose = t; core = [comet.x, comet.y]; comet.w = w * (1 + t * .5) }, straight));
+    await climb(2250, mid, .02, [67, 69, 71, 72, 74, 76, 78, 79, 81, 83, 84, 86, 88, 90, 91]); core = mid(); pose = 1; await run(430, t => { comet.w = w * mix(1.5, .3, t); comet.a = mix(1, .7, t); [comet.x, comet.y] = core });
+    comet.w = w; comet.a = 1; run(1100, t => { flash = Math.pow(1 - t, 2.4) }, straight).then(() => { flash = 0 }); burst(core[0], core[1], S * .95, 110, false); burst(core[0], core[1], S * .5, 40, false); chime([67, 74, 79, 83, 86, 91], .012, .34); chime([98, 95, 103, 91, 98, 95, 100, 91, 95, 98], .11, .09); play(2, .62);
+    settleIn(1700, star, [(place(star)[0] < core[0] ? -1 : 1) * S * .25, -S * .22]); run(2300, t => { form = t }, straight); await nap(1500); add(); await light(2500);
+  },
+  /* a whirl: it winds round and round from the ground to the top, and the tree lights up behind it */
+  async star => {
+    const turn = PI / 2 - spin, on = u => place({ a: turn + u * TAU * 3.25, r: u < 1 ? hull(mix(.02, 1, u)) * 1.12 : 0, y: mix(-.02, 1, u) }); routeBy(p => .04 + .92 * clamp(p.y, 0, 1)); face = null; nap(1300).then(() => run(900, t => { form = t * .3 }, straight));
+    await climb(2200, () => on(0), tall ? .1 : .05, [72, 77, 81, 77, 84, 81, 89, 84]); play(3, 0); comet.trail = 'ribbon'; await run(4200, t => { [comet.x, comet.y, comet.z] = on(t); form = min(.999, .3 + .7 * t); grow = t }, eager);
+    const top = on(1); burst(top[0], top[1], S * .3, 36); form = grow = 1; face = star.seat ? PI / 2 - star.a : null; await settleIn(1100, star, [S * .16, 0]); add(); const at = place(star); burst(at[0], at[1], S * .22, 14); await run(500, t => { comet.a = 1 - t });
+  },
+];
 
 /* ---------- the words under the tree ---------- */
 let state = '', reading = -1;
@@ -496,7 +622,7 @@ $('back').onclick = async () => { speak(''); const x = tossed; try { await withi
 function lay() {
   const n = gifts.length, here = able === false, mine = here && gifts.some(x => x.gift); $('look').hidden = !(owner ? n : mine); $('look').textContent = owner ? '별 열어 보기' : (gifts.some(x => x.gift && !x.out) ? '적은 선물 ' : '선물 다시 ') + verb();
   $('lead').textContent = owner && n ? '별 ' + n + '개가 떠 있어요' : wishes ? '상자를 열면 별을 하나 더 띄울 수 있어요' : '상자를 열고 받고 싶은 선물을 적어 주세요';
-  $('lock').textContent = line.length ? '아직 전하지 못한 별이 있어요. 인터넷이 돌아오면 다시 보낼게요.' : mine ? '' : here ? '별을 띄운 다음 보낸 사람에게 살짝 알려 주세요' : able === null ? '' : owner ? '적은 선물은 나만 볼 수 있어요' : '적은 선물은 이 페이지를 보낸 사람만 볼 수 있어요';
+  $('lock').textContent = line.length ? '아직 전하지 못한 별이 있어요. 인터넷이 돌아오면 다시 보낼게요.' : mine ? '' : here ? (Sound ? (matchMedia('(pointer: coarse)').matches ? '휴대폰 ' : '') + '소리를 켜면 오르골도 울려요' : '별을 띄운 다음 보낸 사람에게 살짝 알려 주세요') : able === null ? '' : owner ? '적은 선물은 나만 볼 수 있어요' : '적은 선물은 이 페이지를 보낸 사람만 볼 수 있어요';
 }
 const fold = () => run(700, t => { grow = min(grow, 1 - t) }).then(() => run(900, t => { form = min(form, 1 - t) }));
 async function stand() { if (form > 0 || !wishes) return; route(seats[0]); await run(2000, t => { form = max(form, t) }, straight); await run(2600, t => { grow = max(grow, t) }) }
@@ -531,7 +657,7 @@ sky.addEventListener('pointerup', e => {
 const to = document.documentElement.dataset.to; if (to) { $('to').textContent = to + '에게'; $('to').hidden = false }
 new ResizeObserver(() => { fit(); stale = true }).observe(main); calm.addEventListener('change', () => { stale = true }); fit(); lay(); requestAnimationFrame(tick);
 run(2200, t => { birth = t }, straight); const penned = (text, ms) => Promise.race([document.fonts.load('80px "Nanum Pen Script"', text), new Promise(r => setTimeout(r, ms))]).catch(() => 0);
-penned('Merry Christmas', 9000).then(() => { inked = true; makeTitle(); run(2400, t => { ink = t }, straight) });
+penned('Merry Christmas', 9000).then(() => { inked = true; makeTitle(); run(2400, t => { ink = t }, straight).then(() => $('to').classList.add('on')) });
 }
 </script>
 </body>
