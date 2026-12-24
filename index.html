@@ -68,7 +68,8 @@ background:var(--mark) 0 100%/18px 18px no-repeat,var(--mark) 100% 100%/18px 18p
 #gift::placeholder{color:#a9b8da;opacity:1;text-shadow:none}
 .gone #gift{color:transparent;text-shadow:none}
 #write .row{margin-top:20px}
-#oops{margin-top:12px;color:var(--coral)}
+#who{position:absolute;left:0;right:0;bottom:calc(100% + 2px);font-size:23px;line-height:1.1;color:var(--soft)}
+#oops{margin-top:10px;color:var(--coral)}
 #oops:empty,#sent:empty,#what:empty{display:none}
 
 #words{position:absolute;left:20px;right:20px;display:grid;justify-items:center;gap:4px}
@@ -94,7 +95,7 @@ background:var(--mark) 0 100%/18px 18px no-repeat,var(--mark) 100% 100%/18px 18p
 @keyframes rise{from{opacity:0;transform:translateY(-16px)}}
 @media(max-height:680px){#low{padding-bottom:12px}#look{margin:2px 0}}
 @media(max-height:560px){.lock{display:none}}
-@media(max-height:480px) and (min-aspect-ratio:3/2){main{min-height:320px}}
+@media(max-height:480px) and (min-aspect-ratio:3/2){main{min-height:320px}#name{font-size:44px}#name.long{font-size:32px}#what{font-size:24px}#sent{font-size:22px}.wide #next{margin-top:10px}#next.row,#next .row{gap:4px 22px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -106,6 +107,7 @@ background:var(--mark) 0 100%/18px 18px no-repeat,var(--mark) 100% 100%/18px 18p
     <h1 lang="en">Merry Christmas</h1>
     <div id="boxes"></div>
     <form id="write" class="gone" novalidate>
+      <p id="who">이 페이지를 보낸 사람에게 메일로 가요</p>
       <input id="gift" maxlength="40" autocomplete="off" enterkeyhint="send" aria-label="받고 싶은 선물" placeholder="받고 싶은 선물">
       <div class="row"><button id="send" class="btn">하늘로 보내기</button><button id="shut" class="bare" type="button">닫기</button></div>
       <p id="oops" role="alert"></p>
@@ -122,7 +124,7 @@ background:var(--mark) 0 100%/18px 18px no-repeat,var(--mark) 100% 100%/18px 18p
       <p id="what"></p>
       <p id="sent"></p>
       <div id="turns" class="row" hidden><button id="prev" class="bare" type="button">이전 별</button><span id="count"></span><button id="after" class="bare" type="button">다음 별</button></div>
-      <div id="next" class="row off"><button id="copy" class="btn" type="button" hidden>선물 복사하기</button><button id="retry" class="btn" type="button" hidden>다시 보내기</button><div class="row"><button id="again" class="btn" type="button">하나 더 적기</button><button id="toss" class="bare" type="button" hidden>지우기</button><button id="down" class="bare" type="button">내려가기</button></div></div>
+      <div id="next" class="row off"><button id="retry" class="btn" type="button" hidden>다시 보내기</button><button id="copy" class="bare" type="button" hidden>선물 복사하기</button><div class="row"><button id="again" class="btn" type="button">하나 더 적기</button><button id="toss" class="bare" type="button" hidden>지우기</button><button id="down" class="bare" type="button">내려가기</button></div></div>
     </div>
   </section>
   <button id="tone" class="bare" type="button" aria-pressed="true" aria-label="오르골 소리"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="tune"><path d="M11 23V9.500L24 6.500V20"/><circle cx="8.600" cy="23.200" r="2.900"/><circle cx="21.600" cy="20.200" r="2.900"/><circle cx="11" cy="9.500" r="1.300"/><circle cx="24" cy="6.500" r="1.300"/></g><path class="cut" d="M5 5L27 27"/></svg></button>
@@ -481,7 +483,7 @@ const fitInk = () => { const room = field.clientWidth - 16; field.style.fontSize
 field.addEventListener('input', () => { fitInk(); note.textContent = '' });
 BOXES.forEach((b, i) => { const e = document.createElement('button'); e.className = 'box'; e.type = 'button'; e.setAttribute('aria-label', (i + 1) + '번째 선물 상자 열기'); e.onclick = () => open(i); e.onpointerenter = () => { if (mode === 'ground' && !calm.matches) run(700, t => { b.hop = sin(t * PI) * .22 }, straight) }; $('boxes').append(e) });
 function open(i) {
-  if (mode !== 'ground') return; mode = 'write'; chosen = i; aim(); main.classList.add('writing'); wake(); hush(1.2); chime([79, 84, 88], .085, .16); $('write').classList.remove('gone'); note.textContent = ''; field.focus({ preventScroll: true });      /* at once, or phones keep the keyboard shut */
+  if (mode !== 'ground') return; mode = 'write'; chosen = i; aim(); news = false; main.classList.add('writing'); wake(); hush(1.2); chime([79, 84, 88], .085, .16); $('write').classList.remove('gone'); note.textContent = ''; field.focus({ preventScroll: true });      /* at once, or phones keep the keyboard shut */
   const b = BOXES[i], from = [b.open, lean, dim]; b.hop = 0; run(750, t => { b.open = mix(from[0], 1, t); lean = mix(from[1], 1, t); dim = mix(from[2], 1, t) });
 }
 const settle = ms => { const b = BOXES[chosen], from = [b.open, lean, dim]; return run(ms, t => { b.open = mix(from[0], 0, t); lean = mix(from[1], 0, t); dim = mix(from[2], 0, t) }) };
@@ -559,14 +561,14 @@ const WAYS = [
 /* ---------- the words under the tree ---------- */
 let state = '', reading = -1;
 const day = at => new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(at);
-const verb = () => sharing ? '보내기' : '복사하기';
 function told() {      /* where the gift is now, in one line */
-  if (reading >= 0) return; const here = state === 'here';
-  $('sent').textContent = { going: able ? '보낸 사람에게 전하는 중이에요' : '', gone: owner ? '나만 볼 수 있게 간직했어요' : '이 페이지를 보낸 사람에게 전했어요', lost: '아직 전하지 못했어요. 인터넷을 확인하고 다시 보내 주세요.', here: sharing ? '보낸 사람에게 살짝 알려 주세요' : '복사해서 보낸 사람에게 살짝 알려 주세요' }[state] || '';
-  $('retry').hidden = state !== 'lost'; $('again').hidden = state === 'lost'; $('copy').hidden = !here; $('copy').textContent = '선물 ' + verb(); $('again').className = here ? 'bare' : 'btn'; seat();
+  if (reading >= 0) return; const lost = state === 'lost';
+  $('sent').textContent = { going: '보낸 사람에게 전하는 중이에요', gone: owner ? '나만 볼 수 있게 간직했어요' : '이 페이지를 보낸 사람에게 전했어요', lost: navigator.onLine === false ? '인터넷이 끊겼어요. 다시 연결되면 보낼게요.' : '아직 전하지 못했어요' }[state] || '';
+  $('retry').hidden = $('copy').hidden = !lost; $('again').hidden = lost; $('copy').textContent = sharing ? '메시지로 보내기' : '선물 복사하기'; seat();
 }
-/* everything written on this visit, and anything never copied before, as one line for a message */
-const wishText = () => '받고 싶은 선물: ' + gifts.filter(x => x.gift).map(x => x.gift).join(', ');
+/* should the mail not go through, the words can still go into a message: the phone's own share sheet where the page may open it, otherwise the clipboard */
+const unsent = () => gifts.filter(x => x.gift && !x.out), wishText = () => '받고 싶은 선물: ' + (unsent().length ? unsent() : gifts.filter(x => x.gift)).map(x => x.gift).join(', ');
+const handed = () => { for (const x of gifts) x.out = true; line.length = 0; keepHere() };
 async function copyWishes() {
   const text = wishText(); let done = true;
   try { await navigator.clipboard.writeText(text) }
@@ -574,19 +576,18 @@ async function copyWishes() {
     const t = document.createElement('textarea'), was = document.activeElement; t.value = text; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.append(t); t.select(); t.setSelectionRange(0, text.length);
     try { done = document.execCommand('copy') } catch (e2) { done = false } t.remove(); if (was) was.focus({ preventScroll: true });
   }
-  if (done) { for (const x of gifts) x.out = true; keepHere() } return done;
+  return done;
 }
-/* the phone's own share sheet where the page may open it, otherwise the clipboard */
 async function handOver() {
   if (sharing) {
-    try { await navigator.share({ text: wishText() }); for (const x of gifts) x.out = true; keepHere(); return 'sent' }
+    try { await navigator.share({ text: wishText() }); handed(); return 'sent' }
     catch (e) { if (e && (e.name === 'AbortError' || e.name === 'InvalidStateError')) return 'closed'; sharing = false }
   }
-  return await copyWishes() ? 'copied' : 'blocked';
+  if (!await copyWishes()) return 'blocked'; handed(); return 'copied';
 }
 $('copy').onclick = async () => {
-  const how = await handOver(); if (how === 'closed') return;
-  $('copy').textContent = { sent: '다시 보내기', copied: '복사했어요' }[how] || '선물 복사하기';
+  const how = await handOver(); if (how === 'closed') return; const done = how !== 'blocked'; if (done) { state = 'by hand'; $('retry').hidden = true; $('again').hidden = false }
+  $('copy').textContent = { sent: '메시지 다시 보내기', copied: '복사했어요' }[how] || '선물 복사하기';
   $('sent').textContent = { sent: '보냈다면 답장을 기다려 보세요', copied: '대화창에 붙여 넣어 보내 주세요' }[how] || '복사가 안 돼요. 캡처해서 보내 주세요'; seat();
 };
 async function words(x) {
@@ -604,11 +605,7 @@ $('retry').onclick = () => deliver();
 /* the owner opens the stars one by one; the tree turns each to the front */
 function read(i) { reading = picked = i; const p = seats[min(i, seats.length - 1)]; face = p.seat ? PI / 2 - p.a : null; words(gifts[i]) }
 async function lookAt(i) { if (mode !== 'ground' || !gifts.length) return; mode = 'busy'; $('ground').classList.add('off'); await run(2100, t => { cam = t; home = 1 - t }); read(i) }
-$('look').onclick = async () => {
-  if (owner) return lookAt(gifts.length - 1);
-  const how = await handOver(); if (how === 'closed') return;
-  $('look').textContent = { sent: '선물 다시 보내기', copied: '복사했어요. 붙여 넣어 보내 주세요' }[how] || '복사가 안 돼요. 캡처해 주세요'; if (how === 'blocked') $('lead').textContent = wishText();
-};
+$('look').onclick = () => { if (owner) return lookAt(gifts.length - 1); for (const x of unsent()) { x.go = true; if (!line.includes(x)) line.push(x) } news = true; keepHere(); deliver(); lay() };
 $('prev').onclick = () => read((reading + gifts.length - 1) % gifts.length); $('after').onclick = () => read((reading + 1) % gifts.length);
 let tossed = null; const speak = (text, undo) => { $('say').textContent = text; $('strip').hidden = !text; $('back').hidden = !undo; clearTimeout(speak.t); if (text) speak.t = setTimeout(() => { $('strip').hidden = true }, undo ? 12000 : 7000) };
 $('toss').onclick = async () => {
@@ -619,10 +616,11 @@ $('toss').onclick = async () => {
 $('back').onclick = async () => { speak(''); const x = tossed; try { await within(20000, store.then(s => s.put(x, x.by))); if (!gifts.some(y => y.id === x.id)) arrive([...gifts, x]); if (reading >= 0) read(gifts.findIndex(y => y.id === x.id)) } catch (e) { speak('별을 되돌리지 못했어요.', true) } };
 
 /* ---------- the stars that are already up ---------- */
+let news = false;      /* true once a gift was sent from the lake, so that the lake says how it went */
 function lay() {
-  const n = gifts.length, here = able === false, mine = here && gifts.some(x => x.gift); $('look').hidden = !(owner ? n : mine); $('look').textContent = owner ? '별 열어 보기' : (gifts.some(x => x.gift && !x.out) ? '적은 선물 ' : '선물 다시 ') + verb();
+  const n = gifts.length, late = line.length && state === 'lost', old = gifts.some(x => x.gift && !x.out && !x.go); $('look').hidden = !(owner ? n : late || old); $('look').textContent = owner ? '별 열어 보기' : late ? '다시 보내기' : '적은 선물 보내기';
   $('lead').textContent = owner && n ? '별 ' + n + '개가 떠 있어요' : wishes ? '상자를 열면 별을 하나 더 띄울 수 있어요' : '상자를 열고 받고 싶은 선물을 적어 주세요';
-  $('lock').textContent = line.length ? '아직 전하지 못한 별이 있어요. 인터넷이 돌아오면 다시 보낼게요.' : mine ? '' : here ? (Sound ? (matchMedia('(pointer: coarse)').matches ? '휴대폰 ' : '') + '소리를 켜면 오르골도 울려요' : '별을 띄운 다음 보낸 사람에게 살짝 알려 주세요') : able === null ? '' : owner ? '적은 선물은 나만 볼 수 있어요' : '적은 선물은 이 페이지를 보낸 사람만 볼 수 있어요';
+  $('lock').textContent = late ? '아직 전하지 못한 별이 있어요. 인터넷이 돌아오면 다시 보낼게요.' : news && state === 'going' ? '보낸 사람에게 전하는 중이에요' : news && state === 'gone' ? '이 페이지를 보낸 사람에게 전했어요' : Sound ? (matchMedia('(pointer: coarse)').matches ? '휴대폰 ' : '') + '소리를 켜면 오르골도 울려요' : '';
 }
 const fold = () => run(700, t => { grow = min(grow, 1 - t) }).then(() => run(900, t => { form = min(form, 1 - t) }));
 async function stand() { if (form > 0 || !wishes) return; route(seats[0]); await run(2000, t => { form = max(form, t) }, straight); await run(2600, t => { grow = max(grow, t) }) }
@@ -632,17 +630,28 @@ const within = (ms, p) => Promise.race([p, new Promise((r, no) => setTimeout(() 
 /* a gift that did not get through stays in line and goes along with the next try */
 const line = [];
 async function deliver(x) {
-  if (x) line.push(x); if (state === 'going') return; state = 'going'; told();
-  try { while (line.length) { const y = line[0]; await within(20000, store.then(s => { if (!s) throw { code: 'closed' }; return s.put(y) })); line.shift(); if (!gifts.some(z => z.id === y.id)) gifts = [...gifts, y] } state = 'gone' }
-  catch (e) { state = e && e.code === 'closed' ? 'here' : 'lost'; if (state === 'here') { able = false; gifts = [...gifts, ...line.splice(0)]; keepHere() } }
+  if (x) { x.go = true; line.push(x); gifts = [...gifts, x]; keepHere() }      /* kept on this phone first, so that nothing is lost if the page is closed now */
+  if (state === 'going') return; state = 'going'; told();
+  try { while (line.length) { const y = line[0]; await within(20000, store.then(s => s.put(y))); y.out = true; if (line[0] === y) line.shift(); keepHere() } state = 'gone' } catch (e) { state = 'lost' }
   told(); if (mode === 'ground') lay();
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && line.length && state === 'lost') deliver() });
 addEventListener('online', () => { if (line.length) deliver() });
 
-/* ---------- the page at its own address: nothing is stored online. This phone remembers the stars, and the words only until they have been handed over ---------- */
-const store = Promise.resolve(null);
-function keepHere() { try { localStorage.setItem('merry-christmas', JSON.stringify(gifts.map(x => ({ id: x.id, gift: x.out ? '' : x.gift, at: x.at })))) } catch (e) {} }
-{ let list = []; try { list = JSON.parse(localStorage.getItem('merry-christmas') || '[]') } catch (e) {} able = false; sharing = typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches; arrive(list.filter(x => x && x.id).map(x => ({ id: String(x.id), gift: String(x.gift || ''), name: '', at: Number(x.at) || 0 }))) }
+/* ---------- a gift goes by mail to the one who sent this page. This phone remembers the stars, and the words only until they have arrived ---------- */
+const KEY = '4b80baec-b9ee-4522-9cec-b50a5d3ba321';      /* names the mailbox, opens nothing: with it one can only write to it */
+async function mail(x) {
+  const who = document.documentElement.dataset.to, say = { access_key: KEY, subject: (who ? who + '의 ' : '') + '크리스마스 선물: ' + x.gift, from_name: who || 'Merry Christmas', message: '받고 싶은 선물: ' + x.gift };
+  for (const wait of [1500, 4000, 0]) {      /* a short gap in the signal mends itself while the star is still climbing */
+    let last = null; const f = new FormData(); for (const k in say) f.append(k, say[k]);
+    try { const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: f, headers: { Accept: 'application/json' }, keepalive: true }), j = await r.json().catch(() => ({})); if (r.ok && j.success !== false) return; last = r.status } catch (e) {}
+    if (!wait || last && last < 500 && last !== 429) throw new Error('not taken'); await new Promise(r => setTimeout(r, wait));
+  }
+}
+const store = Promise.resolve({ put: mail });
+function keepHere() { try { localStorage.setItem('merry-christmas', JSON.stringify(gifts.map(x => ({ id: x.id, gift: x.out ? '' : x.gift, at: x.at, go: x.go && !x.out ? 1 : 0 })))) } catch (e) {} }
+{ let list = []; try { list = JSON.parse(localStorage.getItem('merry-christmas') || '[]') } catch (e) {} able = true; sharing = typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches;
+  arrive(list.filter(x => x && x.id).map(x => ({ id: String(x.id), gift: String(x.gift || ''), name: '', at: Number(x.at) || 0, out: !x.gift, go: !!x.go }))); line.push(...gifts.filter(x => x.go && !x.out)); if (line.length) deliver() }      /* what was sent up last time but never arrived goes first */
 
 /* ---------- a finger turns the tree ---------- */
 sky.addEventListener('pointerdown', e => { if (mode === 'write') return shut(); hand = { x: e.clientX, at: e.timeStamp, x0: e.clientX, y0: e.clientY }; sky.setPointerCapture(e.pointerId) });
